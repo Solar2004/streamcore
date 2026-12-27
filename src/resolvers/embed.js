@@ -411,11 +411,17 @@ export async function resolveHostEmbed(http, pageUrl, opts = {}) {
 
   if (/(^|\.)nupload\.(my|me)$/.test(host)) {
     const urls = await resolveNupload(http, html, finalUrl);
-    // ibra.lat's edge answers 403 to segment requests that lack the browser UA
-    // or the site Referer; the player needs both in the stream headers.
+    // ibra.lat's edge answers 403 to segment requests that lack the browser UA,
+    // the site Referer or the Origin header (ExoPlayer sends none of them).
+    let origin = '';
+    try { origin = new URL(referer).origin; } catch { /* no referer given */ }
+    const headers = {
+      'User-Agent': http.userAgent,
+      ...(origin && origin !== 'null' ? { Origin: origin } : {}),
+    };
     return urls.map((u) => ({
       url: u, container: 'hls', quality: opts.quality || 'HD', label: opts.label || 'Nuupload',
-      headers: { 'User-Agent': http.userAgent },
+      headers,
     }));
   }
   if (host === 'unlimplay.com') {
@@ -458,17 +464,48 @@ export async function resolveHostEmbed(http, pageUrl, opts = {}) {
   return [];
 }
 
-/** Verify the stream responds and looks like HLS/MP4. Returns true/false. */
+function firstPlaylistUri(text) {
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    return line;
+  }
+  return '';
+}
+
+/**
+ * Verify the stream responds and is really playable. For HLS that means more
+ * than a 200 on the manifest: follow the first variant playlist and fetch the
+ * first media segment with the same headers the player will use. A manifest
+ * that loads while its segments 403 (wrong UA/Origin, edge stub) is not a stream.
+ */
 export async function probeStream(http, stream) {
   try {
     const headers = { ...(stream.headers || {}), Accept: '*/*' };
     if (stream.referer && !headers.Referer) headers.Referer = stream.referer;
+    const isHls = stream.container === 'hls' || /\.m3u8(?:$|[?#])/i.test(stream.url);
     const res = await http.request(stream.url, { headers, timeoutMs: 15000, retries: 1, maxBytes: 2 * 1024 * 1024 });
     if (res.status < 200 || res.status >= 400) return false;
-    if (stream.container === 'hls' || /\.m3u8(?:$|[?#])/i.test(stream.url)) {
-      return res.text.trimStart().startsWith('#EXTM3U');
+    if (!isHls) return res.text.length > 0 || res.status === 200;
+    if (!res.text.trimStart().startsWith('#EXTM3U')) return false;
+
+    let base = res.url || stream.url;
+    let body = res.text;
+    // Master playlist -> variant playlist -> first media segment (max 2 hops).
+    for (let hop = 0; hop < 2; hop++) {
+      const uri = firstPlaylistUri(body);
+      if (!uri) return true;
+      let next;
+      try { next = new URL(uri, base).toString(); } catch { return true; }
+      const child = await http.request(next, {
+        headers, timeoutMs: 15000, retries: 1, maxBytes: 8 * 1024 * 1024,
+      });
+      if (child.status < 200 || child.status >= 400) return false;
+      if (!child.text.trimStart().startsWith('#EXTM3U')) return true;
+      base = child.url || next;
+      body = child.text;
     }
-    return res.text.length > 0 || res.status === 200;
+    return true;
   } catch {
     return false;
   }

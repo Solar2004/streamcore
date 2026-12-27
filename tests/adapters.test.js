@@ -83,6 +83,10 @@ test('pelisflix1 adapter: search, catalog pagination, detail, episodes, resolved
   assert.ok(movieStreams.streams.length >= 1);
   assert.ok(movieStreams.streams.some((s) => /sj\d\.ibra\.lat|example\.cdn/.test(s.url)));
   assert.ok(movieStreams.streams.every((s) => s.container === 'hls'));
+  // ibra.lat 403s segments unless the player sends browser UA + Origin + Referer.
+  const ibraStreams = movieStreams.streams.filter((s) => /ibra\.lat/.test(s.url));
+  assert.ok(ibraStreams.length >= 1);
+  assert.ok(ibraStreams.every((s) => s.headers['User-Agent'] && s.headers.Origin === 'https://pelisflix1.run'));
 
   const epStreams = await core.getStreams('pelisflix1', eps[0].id, { probe: true, maxStreams: 3 });
   assert.ok(epStreams.streams.length >= 1);

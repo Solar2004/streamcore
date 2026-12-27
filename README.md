@@ -416,10 +416,12 @@ therefore from both surfaces).
 - **CineHax/UnLimPlay mirrors:** embed pages list ~10 hosts; `MasterX*/mmv.php` links intermittently
   502/timeout. `resolveUnlimplay` now walks `MasterX → Vimeos → XSerie → rest` with a short budget and only
   returns verified playlists (no dead fallback URLs). YouTube trailer iframes are filtered out.
-- **PelisFlix/ibra.lat UA + Referer:** `sj*.ibra.lat` serves 403 to ExoPlayer's default User-Agent (the
-  CloudStream toast shows `IO_BAD_HTTP_STATUS (2004)`); the Nuupload resolver attaches the browser
-  `User-Agent` header and the stream keeps the site `Referer`. Some CDN edges still return a 200
-  "File deleted by DMCA request" stub for specific files; `probe` filters those.
+- **PelisFlix/ibra.lat UA + Origin + Referer:** `sj*.ibra.lat` answers 403 to segment requests unless the
+  client sends a browser `User-Agent` **and** `Origin: https://pelisflix1.run` (ExoPlayer sends neither; the
+  CloudStream toast shows `IO_BAD_HTTP_STATUS (2004)` on the segment). The Nuupload resolver attaches
+  `User-Agent`, `Origin` and the site `Referer` to the resolved stream headers. `probeStream` now follows
+  the manifest to the first variant and first media segment with those exact headers, so a manifest that
+  loads while its segments 403 (or a 200 "File deleted by DMCA request" stub) is rejected server-side.
 - **Cuevana/Vimeos CDN edge certificates:** `s14.vimeos.net` presented an expired TLS certificate on
   2026-12-27, so the first two episodes of *The Lowdown* resolve a URL that fails TLS from this host. Other
   Vimeos edges (`s11`, `s13`) work. That is an upstream certificate issue, not something the core masks or
@@ -437,6 +439,9 @@ therefore from both surfaces).
   match `SC_USER_AGENT`. Cookie clearance is IP + UA bound (see
   [Cloudflare clearance](#cloudflare-clearance-for-animeonline-cookie-transfer)); there is no headless browser
   or captcha solver. A datacenter-hosted server cannot reuse a cookie minted from the user's home browser.
+- **Probe is end-to-end now:** `probeStream` validates HLS beyond the manifest — variant playlist plus first
+  segment with the stream's own headers (UA/Origin/Referer/X-XVS-Playback). This is what catches header-only
+  failures before they reach the device.
 - **Embed coverage:** free hosts are handled by heuristics (Nuupload, UnLimPlay, Vimeos/VideoApp, AnimeOnline
   darkanimes MultiServer XOR decode, generic direct media + bounded packer + one nested iframe). AnimeOnline
   exposes ~14–19 servers per episode across many free hosts; the adapter sorts direct playlists
