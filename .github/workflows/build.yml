@@ -39,6 +39,7 @@ jobs:
         working-directory: cloudstream
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
+          BUILD_VERSION: ${{ github.run_number }}
           # Recommended: set repository variable STREAMCORE_BRIDGE_URL to the
           # deployed core URL (e.g. https://streamcore.onrender.com). If unset,
           # the extension defaults to the emulator loopback http://10.0.2.2:7000.

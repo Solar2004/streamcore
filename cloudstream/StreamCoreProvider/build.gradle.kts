@@ -1,5 +1,6 @@
-// Integer version -> manifests as StreamCore ES 1.x
-version = 1
+// Integer version -> CI passes BUILD_VERSION = github.run_number so every build
+// is an upgrade CloudStream can pick up (local builds default to 1).
+version = System.getenv("BUILD_VERSION")?.toIntOrNull() ?: 1
 
 cloudstream {
     description = "StreamCore ES bridge: Cuevana 3, PelisFlix, CineHax and AnimeOnline through one core."
