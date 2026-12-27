@@ -57,6 +57,8 @@ export class AnimeonlineAdapter extends BaseAdapter {
     const candidates = [opts.baseUrl, ...(Array.isArray(opts.config?.fallbacks) ? opts.config.fallbacks : [])];
     this.candidates = [...new Set(candidates.map((u) => String(u || '').replace(/\/+$/, '')).filter(Boolean))];
     this._basePromise = null;
+    /** embedUrl -> { at, sources } for the reader fallback (rate-limited public service). */
+    this._readerCache = new Map();
   }
 
   getBaseCandidates() {
@@ -306,6 +308,35 @@ export class AnimeonlineAdapter extends BaseAdapter {
     return uniqueBy(out, (s) => s.ref);
   }
 
+  /**
+   * darkanimes.com sits behind a Cloudflare challenge for datacenter IPs (Render
+   * gets "Just a moment..." while residential hosts get 200). Fall back to the
+   * r.jina.ai reader in raw-HTML mode, which fetches from an IP Cloudflare lets
+   * through and returns the page with #msp-data intact. Cached briefly because
+   * the reader is rate-limited.
+   */
+  async expandViaReader(embedUrl) {
+    const cached = this._readerCache.get(embedUrl);
+    if (cached && Date.now() - cached.at < 10 * 60_000) return cached.sources;
+    try {
+      const res = await this.http.request(`https://r.jina.ai/${embedUrl}`, {
+        headers: { 'X-Return-Format': 'html', Accept: 'text/html,text/plain,*/*' },
+        timeoutMs: 25000,
+        retries: 0,
+        maxBytes: 4 * 1024 * 1024,
+      });
+      if (res.status === 200 && /msp-data/.test(res.text)) {
+        const sources = this.expandDarkanimes(res.text, embedUrl);
+        if (sources.length) {
+          if (this._readerCache.size > 50) this._readerCache.clear();
+          this._readerCache.set(embedUrl, { at: Date.now(), sources });
+          return sources;
+        }
+      }
+    } catch { /* reader unreachable; caller falls back to the raw embed */ }
+    return [];
+  }
+
   async episodePageSources(id, pagePath) {
     const pageUrl = this.url(pagePath);
     const res = await this.http.request(pageUrl, { referer: `${this.baseUrl}/`, allowStatus: [404] });
@@ -342,11 +373,13 @@ export class AnimeonlineAdapter extends BaseAdapter {
         try { embedHost = new URL(embedUrl).hostname.replace(/^www\./, ''); } catch { continue; }
 
         if (/(^|\.)darkanimes\.com$/.test(embedHost)) {
+          let expanded = [];
           try {
             const embedRes = await this.http.request(embedUrl, { referer: pageUrl, timeoutMs: 20000 });
-            const expanded = this.expandDarkanimes(embedRes.text, embedUrl);
-            if (expanded.length) { sources.push(...expanded); continue; }
-          } catch { /* fall through to raw embed */ }
+            expanded = this.expandDarkanimes(embedRes.text, embedUrl);
+          } catch { /* direct fetch blocked (Cloudflare challenge on datacenter IPs) */ }
+          if (expanded.length === 0) expanded = await this.expandViaReader(embedUrl);
+          if (expanded.length) { sources.push(...expanded); continue; }
         }
         const label = parsed.name || parsed.type || 'Online';
         sources.push(makeStreamSource({

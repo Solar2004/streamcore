@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/core/bootstrap.js';
-import { createFixtureCore, FIXTURE_CONFIG } from './helpers.js';
+import { createFixtureCore, makeFixtureFetch, fixture, FIXTURE_CONFIG } from './helpers.js';
 import { CoreError, ErrorCode } from '../src/core/errors.js';
 
 test('cuevanas3 adapter: search, catalog, detail, episodes, resolved streams', async () => {
@@ -178,6 +178,25 @@ test('animeonline adapter falls back to veranime.ninja and resolves HLS', async 
   assert.ok(streams.streams.length >= 1);
   assert.match(streams.streams[0].url, /player\.zilla-networks\.com\/m3u8\//);
   assert.equal(streams.streams[0].container, 'hls');
+});
+
+test('animeonline: darkanimes Cloudflare challenge falls back to reader HTML', async () => {
+  const fixtureFetch = makeFixtureFetch();
+  const cfPage = '<html><title>Just a moment...</title><script src="/cdn-cgi/challenge-platform/x.js"></script></html>';
+  const fetchImpl = async (url, init = {}) => {
+    const s = String(url);
+    if (/darkanimes\.com/.test(s)) {
+      return { url: s, status: 403, ok: false, headers: new Headers({ 'content-type': 'text/html' }), text: async () => cfPage };
+    }
+    if (s.startsWith('https://r.jina.ai/')) {
+      return { url: s, status: 200, ok: true, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => fixture('anime_darkanimes.html') };
+    }
+    return fixtureFetch(url, init);
+  };
+  const { core } = createCore({ env: {}, fetchImpl, config: FIXTURE_CONFIG, timeoutMs: 1500, retries: 0 });
+  const sources = await core.getStreamSources('animeonline', 'animeonline:episode:black-clover-s2-episodio-10');
+  assert.ok(sources.length >= 10);
+  assert.match(sources[0].url, /player\.zilla-networks\.com\/m3u8\//);
 });
 
 test('unparseable upstream pages return empty results, not exceptions', async () => {
