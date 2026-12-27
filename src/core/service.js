@@ -21,6 +21,8 @@ export class StreamCore {
   /** @param {{adapters: Map<string, import('../adapters/base.js').BaseAdapter>}} opts */
   constructor({ adapters }) {
     this.adapters = adapters;
+    /** (source|id|probe|max) -> { at, value } — short TTL so repeat opens skip upstream. */
+    this._streamCache = new Map();
   }
 
   listSources() {
@@ -105,6 +107,13 @@ export class StreamCore {
    */
   async getStreams(sourceId, id, opts = {}) {
     const maxStreams = opts.maxStreams ?? 12;
+    const envTtl = parseInt(process.env.SC_STREAM_CACHE_MS || '', 10);
+    const ttlMs = opts.cacheTtlMs ?? (Number.isFinite(envTtl) ? envTtl : 4 * 60_000);
+    const cacheKey = `${sourceId}|${id}|${opts.probe ? 'p' : 'n'}|${maxStreams}`;
+    if (!opts.bypassCache && ttlMs > 0) {
+      const hit = this._streamCache.get(cacheKey);
+      if (hit && Date.now() - hit.at < ttlMs) return hit.value;
+    }
     const sources = await this.getStreamSources(sourceId, id);
     const chosen = sources.slice(0, maxStreams);
     const resolved = await mapLimit(chosen, opts.concurrency ?? 3, async (source) => {
@@ -131,6 +140,14 @@ export class StreamCore {
       const checks = await mapLimit(streams, 3, async (s) => (await probeStream(this.getAdapter(sourceId).http, s) ? s : null));
       streams = checks.filter(Boolean);
     }
-    return { sources, streams };
+    const result = { sources, streams };
+    if (ttlMs > 0 && streams.length > 0) {
+      if (this._streamCache.size > 300) {
+        const oldest = [...this._streamCache.entries()].sort((a, b) => a[1].at - b[1].at).slice(0, 50);
+        for (const [k] of oldest) this._streamCache.delete(k);
+      }
+      this._streamCache.set(cacheKey, { at: Date.now(), value: result });
+    }
+    return result;
   }
 }
