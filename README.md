@@ -25,7 +25,28 @@ The **core is the only scraper**. The Stremio add-on exposes the Stremio protoco
 bridge endpoints; the Kotlin extension is a thin `MainAPI` adapter over that bridge (no duplicated parsing,
 no second copy of the source contracts).
 
-[Aviso legal / Disclaimer](DISCLAIMER.md): este repositorio **no aloja ni distribuye contenido audiovisual**,
+## Pegar y usar — repo actual (`Solar2004/streamcore`)
+
+Repo: **https://github.com/Solar2004/streamcore**
+
+- **CloudStream** → Settings → Extensions → Add repository → pegar:
+  ```text
+  https://raw.githubusercontent.com/Solar2004/streamcore/builds/repo.json
+  ```
+- **CloudStream `.cs3` directo** (sideload/instalar archivo):
+  ```text
+  https://raw.githubusercontent.com/Solar2004/streamcore/builds/StreamCoreProvider.cs3
+  ```
+- **Stremio** — raw GitHub no ejecuta Node; primero despliega el core (`render.yaml`, botón New → Blueprint en
+  Render) y agrega en Stremio → Add add-on by URL:
+  ```text
+  https://<tu-servicio>.onrender.com/manifest.json
+  ```
+  Después setea la variable de repo `STREAMCORE_BRIDGE_URL=https://<tu-servicio>.onrender.com` y corre
+  **Actions → build → Run workflow** para que el `.cs3` apunte a ese core. Mientras no la setees, el `.cs3`
+  usa `http://10.0.2.2:7000` (emulador) o se cambia con clone/replace en CloudStream.
+
+[`DISCLAIMER.md`](DISCLAIMER.md): este repositorio **no aloja ni distribuye contenido audiovisual**,
 no está afiliado a los sitios de terceros y solo contiene código/configuración; el uso es responsabilidad de
 quien lo ejecuta.
 
@@ -120,15 +141,17 @@ Enable **Settings → Actions → General → Workflow permissions → Read and 
 to `main` (or run the `build` workflow manually). `.github/workflows/build.yml` runs
 `./gradlew makePluginsJson`, creates the `builds` branch and force-pushes:
 
-- `https://raw.githubusercontent.com/<owner>/<repo>/builds/repo.json` — **CloudStream repository URL**
+- `https://raw.githubusercontent.com/Solar2004/streamcore/builds/repo.json` — **CloudStream repository URL**
   (Settings → Extensions → Add repository → paste this)
-- `https://raw.githubusercontent.com/<owner>/<repo>/builds/plugins.json` — plugin list (size, SHA-256 hash,
-  version, language, authors, tvTypes, description, `.cs3` URL)
-- `https://raw.githubusercontent.com/<owner>/<repo>/builds/StreamCoreProvider.cs3` — direct extension file
+- `https://raw.githubusercontent.com/Solar2004/streamcore/builds/plugins.json` — plugin list (size, SHA-256
+  hash, version, language, authors, tvTypes, description, `.cs3` URL)
+- `https://raw.githubusercontent.com/Solar2004/streamcore/builds/StreamCoreProvider.cs3` — direct extension
+  file
 
-The generated URLs follow the fork automatically (`GITHUB_REPOSITORY`), so a fork builds its own raw links.
-CloudStream installs the extension from that repository, and its providers call the core URL baked in step 2
-(or the default/override). The `.cs3` alone is not the scraper; it is the Kotlin bridge to `/api/ext/*`.
+For a fork, replace `<owner>/<repo>` with the fork's path: the generated URLs follow `GITHUB_REPOSITORY`
+automatically. CloudStream installs the extension from that repository, and its providers call the core URL
+baked in step 2 (or the default/override). The `.cs3` alone is not the scraper; it is the Kotlin bridge to
+`/api/ext/*`.
 
 > First run takes a few minutes (Gradle + Android SDK download). Subsequent pushes are incremental.
 
