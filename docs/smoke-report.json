@@ -1,0 +1,89 @@
+{
+  "startedAt": "2026-12-27T15:59:47.150Z",
+  "sources": {
+    "cuevanas3": {
+      "status": "ok",
+      "search": {
+        "query": "matrix",
+        "count": 4
+      },
+      "movie": {
+        "id": "cuevanas3:movies:matrix-resurrecciones-2021",
+        "title": "Matrix resurrecciones (2021)",
+        "sources": 2,
+        "probedStreams": 1,
+        "stream": "https://vimeos.zip/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…",
+        "query": "matrix"
+      },
+      "series": {
+        "id": "cuevanas3:tvshows:the-lowdown-2025",
+        "title": "The Lowdown (2025)",
+        "episodes": 16,
+        "probedStreams": 1,
+        "triedEpisodes": 3,
+        "episodeId": "cuevanas3:episode:34136:the-lowdown-temporada-1-episodio-3",
+        "stream": "https://p8.vimeos.zip/hls2/pg/02/00007/87yg5dfv6ym4_,n,h,.urlset/master.m3u8?…",
+        "query": "the lowdown"
+      }
+    },
+    "pelisflix1": {
+      "status": "ok",
+      "search": {
+        "query": "matrix",
+        "count": 19
+      },
+      "movie": {
+        "id": "pelisflix1:movie:generacion-matrix",
+        "title": "Generación Matrix",
+        "sources": 2,
+        "probedStreams": 1,
+        "stream": "https://sj4.ibra.lat/?…",
+        "query": "matrix"
+      },
+      "series": {
+        "id": "pelisflix1:series:tokyo-revengers-2",
+        "title": "Serie Tokyo Revengers",
+        "episodes": 13,
+        "probedStreams": 1,
+        "triedEpisodes": 1,
+        "episodeId": "pelisflix1:episode:tokyo-revengers-2-1x3",
+        "stream": "https://sj3.ibra.lat/?…",
+        "query": "tokyo revengers"
+      }
+    },
+    "cinehax": {
+      "status": "ok",
+      "search": {
+        "query": "matrix",
+        "count": 19
+      },
+      "movie": {
+        "id": "cinehax:movie:603",
+        "title": "Matrix",
+        "sources": 1,
+        "probedStreams": 1,
+        "stream": "https://stream.andromedans.live/2333f5ac103520afbe42464bb5240778/f74584ad501ed2c21de0ae03d8c9b543:2026122718/master.m3u8",
+        "query": "matrix"
+      },
+      "series": {
+        "id": "cinehax:series:1396",
+        "title": "Breaking Bad",
+        "episodes": 62,
+        "probedStreams": 1,
+        "triedEpisodes": 1,
+        "episodeId": "cinehax:episode:1396:1:1",
+        "stream": "https://api-encrypted.moviemaster.lat/s/EH6hcWllTblLRAZ7iqEVwFcpYcHolBwzX6r0Ue4FzVF7otve_T1YjVxBGl9QZhmfPLuib5xZPLPUTM1hVeCjulAlpfx1IkOZKXYfvX6PbLr0JLfR9KAqhdzf8zrpRLlQvwt7XV_ihpnxyiuhqYuCuB9jve1tYOumIxMZIJ8itd_Cjz2cP5PXN7wKR0fDQpfLbvyhtdx854jOWGC5F2uLp99e8dBxNOliiLsrkniXcF0HTycJBigGlwhwibEeJc1RCABnktPetP7ux8aAmZ4z6UoE0qYk_TJ2Oo-waeedCxJlupX1wJ6xDZvLu_a19OvlYqwNADB1GFhSIFb8.m3u8",
+        "query": "breaking bad"
+      }
+    },
+    "animeonline": {
+      "status": "fail",
+      "search": null,
+      "error": "SOURCE_UNAVAILABLE: upstream unreachable",
+      "errorCode": "SOURCE_UNAVAILABLE"
+    }
+  },
+  "ok": false,
+  "finishedAt": "2026-12-27T16:00:12.914Z",
+  "skipped": []
+}

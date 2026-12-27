@@ -1,0 +1,10 @@
+.git
+.github
+cloudstream
+tests
+docs
+scripts
+dist
+node_modules
+config/cookies.json
+*.log

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script data-cfasync="false">(function(){try{var H=["unlimplay.com"],h=(location.hostname||"").replace(/^www\./,"").toLowerCase(),ok=false,sb=false,i;for(i=0;i<H.length;i++)if(h===H[i]||h.slice(-H[i].length-1)==="."+H[i])ok=true;try{sb=self.origin==="null"||location.origin==="null"}catch(e){}if(ok&&!sb)return;try{(new Image()).src="https:\/\/unlimplay.com\/f.php?_px=1"+"&k="+(ok?"sandbox":"proxy")+"&h="+encodeURIComponent(h)+"&r="+encodeURIComponent(document.referrer||"")}catch(e){}try{window.stop()}catch(e){}document.documentElement.innerHTML="<body style=\"margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0d14;color:#cbd5e1;font:15px system-ui,sans-serif;text-align:center;padding:20px\"><b style=\"color:#fff\">Este reproductor solo funciona en su sitio original.</b></body>";}catch(e){}})();</script><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="bingbot" content="noindex, nofollow">
+<title>UnLimPlay</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/img/unlimplay-icon-64.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js" crossorigin>
+<link rel="preconnect" href="https://vidhigh-player.com" crossorigin>
+<link rel="preconnect" href="https://voe.sx" crossorigin>
+<link rel="preconnect" href="https://vimeos.net" crossorigin>
+<link rel="dns-prefetch" href="https://vidhidepro.com">
+<link rel="dns-prefetch" href="https://bysejikuar.com">
+<link rel="dns-prefetch" href="https://hqq.tv">
+<link rel="dns-prefetch" href="https://morencius.com">
+<link rel="dns-prefetch" href="https://videoapp.zip"><style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#08080a;color:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+</style>
+</head>
+<body>
+<script data-cfasync="false">
+// [3.9.59] Diagnóstico: con ?ulpdebug=1 los mensajes internos del reproductor se mandan a la página que lo contiene
+(function () { try {
+    if (!/[?&]ulpdebug=1/.test(location.search + document.referrer) || window.top === window) return;
+    const t0 = Date.now(), send = (k, a) => { try { window.parent.postMessage({ ulpLog: true, k: k, t: Date.now() - t0, m: Array.from(a).map(x => { try { return typeof x === 'string' ? x : JSON.stringify(x); } catch (_) { return String(x); } }).join(' ').slice(0, 300) }, '*'); } catch (_) {} };
+    ['log', 'warn', 'error'].forEach(k => { const o = console[k].bind(console); console[k] = function () { send(k, arguments); return o.apply(console, arguments); }; });
+    window.addEventListener('error', e => send('pageerror', [e.message]));
+    ['playing', 'waiting', 'error', 'loadeddata'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO') send('video', [ev, e.target.id || '', (e.target.currentTime || 0).toFixed(1), e.target.error ? e.target.error.message : '']); }, true));
+} catch (_) {} })();
+</script>
+<script data-cfasync="false">
+// ── Service Worker AdBlocker ──────────────────────────────────────────────────
+// Intercepta requests del iframe y bloquea dominios de publicidad.
+if (true && 'serviceWorker' in navigator) { // [ULP-PANEL]
+    navigator.serviceWorker.register('/sw-adblock.js', { scope: '/' })
+        .then(reg => {
+            // Actualizar automáticamente cuando hay nueva versión
+            reg.update();
+        })
+        .catch(() => {}); // Silenciar errores — no crítico para el player
+}
+</script>
+<script data-cfasync="false">function __ulpRun(h,D,c){var S=(window.__ULPS||{})[h];if(!S){if(!window.__ulpRl){window.__ulpRl=1;try{var u=location.href;location.replace(u+(u.indexOf("?")<0?"?":"&")+"ulp_inline=1")}catch(e){}}return}var t="",i;for(i=0;i<S.length;i++){t+=S[i];if(i<D.length)t+=D[i]}var e=document.createElement(c?"style":"script");e.textContent=t;var cs=document.currentScript;if(cs&&cs.parentNode)cs.parentNode.insertBefore(e,cs.nextSibling);else(document.body||document.head).appendChild(e)}</script><script data-cfasync="false" src="/assets/ulp/814c9075d7df4b82463a.js"></script><script data-cfasync="false">__ulpRun("814c9075d7df4b82463a",["https://image.tmdb.org/t/p/w1280/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg"],1)</script>
+<div id="bd"></div>
+
+<style>#pbtn,#card{visibility:hidden}html.ulp-noi-off #pbtn,html.ulp-noi-off #card{visibility:visible}</style><div id="intro">
+  <button id="pbtn" class="pending" aria-disabled="true" title="Verificando servidores…">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <div id="card">
+    <div id="c-label">Estás viendo:</div>
+    <div id="c-title">Matrix</div>
+    <div id="c-meta">
+      <span id="c-flags" style="display:inline-flex;align-items:center;gap:4px"></span>
+      <span class="odot pending"></span>
+      <span id="c-status" class="pending">VERIFICANDO…</span>
+      <span id="c-buff" class="c-buff"></span>
+      <span id="c-count"></span>
+    </div>    <div id="c-overview">Un hacker informático aprende de misteriosos rebeldes la verdadera naturaleza de su realidad y su papel en la guerra contra sus controladores.</div>  </div>
+</div>
+
+<!-- Fake verificador: visible mientras PHP procesa, se oculta al llegar finalizePlayer() -->
+<div id="fake-verifier">
+  <div id="fv-header">
+    <div id="fv-spinner"></div>
+    <span id="fv-msg">Espere, verificando servidores…</span>
+    <span id="fv-counter"></span>
+  </div>
+  <div id="fv-bar-track"><div id="fv-bar-fill"></div></div>
+</div>
+
+<div id="srv-loading" style="display:none">
+  <div class="sl-spinner"></div>
+  <div class="sl-text">Espere, cargando lista de servidores...</div>
+</div>
+
+<div id="vast-preroll-overlay" style="display:none">
+  <div class="outstream-slot" id="outstream-trigger">
+    <div id="outstream-player">
+      <span class="ad-counter" id="ad-counter">Anuncio 1 de 1</span>
+      <video id="vast-video" playsinline></video>
+      <div id="vpaid-container" style="display:none;position:absolute;inset:0;z-index:5;background:#000;"></div>
+      <div class="player-overlay" id="player-overlay">
+        <div class="ulp-adwait">
+          <div class="ulp-adwait-spin"></div>
+          <span id="overlay-msg">Cargando anuncio…</span>
+          <span class="ulp-adwait-sub">Tu video empieza enseguida</span>
+          <div class="ulp-adwait-bar"></div>
+        </div>
+      </div>
+      <div class="controls-bar">
+        <div class="progress-track" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="controls-row">
+          <button class="ctrl-btn" id="btn-play" title="Play/Pause">
+            <svg id="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button class="ctrl-btn" id="btn-mute" title="Silenciar">
+            <svg id="icon-mute-off" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            <svg id="icon-mute-on" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:none"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-3.06-7.86-7.12-8.66V5.4c3.06.75 5.12 3.44 5.12 6.6zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06A8.99 8.99 0 0 0 17.69 18l2.04 2L21 18.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+          <span class="time-display" id="time-display">0:00 / 0:00</span>
+          <div class="spacer"></div>
+          <button class="btn-skip" id="btn-skip">Saltar anuncio en <span id="skip-count">5</span>s</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── AUTOPLAY BANNER ── -->
+<div id="ulp-autoplay-banner" role="status" aria-live="polite">
+  <div id="ulp-ap-icon">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+  </div>
+  <div id="ulp-ap-body">
+    <div id="ulp-ap-title">Reproducción automática</div>
+    <div id="ulp-ap-sub">
+      Reproduciendo en <span id="ulp-ap-count">5</span>s
+    </div>
+  </div>
+  <div id="ulp-ap-right">
+    <label id="ulp-ap-switch" title="Activar/Desactivar autoplay" onclick="event.stopPropagation()">
+      <input type="checkbox" id="ulp-ap-chk" checked onchange="ulpAutoplayToggle(this.checked)">
+      <span id="ulp-ap-sw-track"></span>
+      <span id="ulp-ap-sw-thumb"></span>
+    </label>
+    <button id="ulp-ap-playnow" onclick="ulpAutoplayNow()">▶ Ahora</button>
+  </div>
+  <div id="ulp-ap-bar"></div>
+</div>
+
+<div id="player">
+  <div id="topbar">
+    <div id="topbar-row1">
+    <div id="lbar"></div>
+    <div id="sbar"></div>
+    <!-- Botón Auto HLS -->
+    <button class="ctrl-action-btn" id="btn-auto-hls" onclick="(function(){var chk=document.getElementById('ulp-smart-chk');var enabled=chk?!chk.checked:(localStorage.getItem('ulp_smart')==='false');if(chk)chk.checked=enabled;ulpSmartToggle(enabled);document.getElementById('btn-auto-hls').classList.toggle('auto-hls-on',enabled);})()" aria-label="Auto HLS">
+      <span class="ca-tip">Auto HLS</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+    </button>
+    <!-- Botón Fullscreen -->
+    <button class="ctrl-action-btn" id="btn-srv-list" onclick="(function(){
+      var s=document.getElementById('sbar-list');
+      var btn=document.getElementById('btn-srv-list');
+      if(!s){ulpToast('Sin servidores aún');return;}
+      var open=s.classList.contains('open');
+      document.querySelectorAll('.drop-list.open').forEach(function(l){l.classList.remove('open','open-from-btn');l.removeAttribute('style');});
+      document.querySelectorAll('.drop-btn.open').forEach(function(b){b.classList.remove('open')});
+      document.querySelectorAll('.ctrl-action-btn.srv-open').forEach(function(b){b.classList.remove('srv-open')});
+      if(!open){
+        var rect=btn.getBoundingClientRect();
+        var avail=window.innerHeight-rect.bottom-14;
+        var maxH=Math.max(90,Math.min(avail,280));
+        var leftPos=Math.max(4,rect.right-210);
+        s.setAttribute('style','position:fixed;z-index:9999;top:'+(rect.bottom+6)+'px;left:'+leftPos+'px;max-height:'+maxH+'px;min-width:210px;display:block');
+        s.classList.add('open','open-from-btn');
+        btn.classList.add('srv-open');
+      }
+    })()" aria-label="Servidores">
+      <span class="ca-tip">Servidores</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="5" rx="1"/><rect x="2" y="10" width="20" height="5" rx="1"/><rect x="2" y="17" width="20" height="5" rx="1"/>
+        <circle cx="19" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12.5" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="19.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+    <!-- [3.9.81] Ver en la TV -->
+    <button class="ctrl-action-btn" id="btn-tv" onclick="window.ulpTvOpen&&ulpTvOpen()" aria-label="Ver en la TV" style="display:none">
+      <span class="ca-tip">Ver en la TV</span>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>
+      </svg>
+    </button>
+    <!-- Fullscreen real -->
+    <button class="ctrl-action-btn" id="btn-fs" onclick="toggleFullscreen()" aria-label="Pantalla completa">
+      <span class="ca-tip">Pantalla completa</span>
+      <svg id="fs-icon-expand" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+        <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+      </svg>
+      <svg id="fs-icon-compress" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/>
+        <line x1="10" y1="14" x2="3" y2="21"/><line x1="21" y1="3" x2="14" y2="10"/>
+      </svg>
+    </button>
+    <!-- Botón Picture-in-Picture -->
+    <button class="ctrl-action-btn" id="btn-pip" onclick="togglePip()" aria-label="Picture in Picture">
+      <span class="ca-tip">Ventana PiP</span>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="15" rx="2"/>
+        <rect x="12" y="11" width="9" height="7" rx="1" fill="currentColor" stroke="none" opacity=".55"/>
+      </svg>
+    </button>
+    <!-- Botón ocultar barra -->
+    <button class="ctrl-action-btn" id="btn-hide-bar" onclick="toggleTopbar()" aria-label="Ocultar barra">
+      <span class="ca-tip">Ocultar barra</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"/>
+      </svg>
+    </button>
+    </div><!-- /topbar-row1 -->
+  </div><!-- /topbar -->
+  <!-- Pestaña para restaurar la barra -->
+  <div id="bar-restore" onclick="toggleTopbar()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    Mostrar barra
+  </div>
+  <div id="iarea"><div class="ulp-iabd" aria-hidden="true"></div>    <div id="click-shield"></div>
+    <!-- Botón manual para saltar a otro servidor cuando el iframe falla silenciosamente -->
+    <button id="iframe-skip-btn" onclick="(function(){var b=document.getElementById('iframe-skip-btn');if(b)b.classList.remove('on');if(typeof tryNextIframe==='function')tryNextIframe();})()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      ¿No carga? Probar otro    </button>
+    <button id="overlay-play" title="Reproducir">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div id="srv-verify">
+      <span class="sv-spin"></span>
+      <span id="srv-verify-txt">Conectando...</span>
+    </div>
+    <div id="notice" class="ads">
+      <span id="notice-icon" style="flex-shrink:0;margin-top:1px"></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
+        <span id="notice-msg"></span>
+        <div id="notice-accept-row" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:10px;color:rgba(255,255,255,.45)">Recomendamos usar un bloqueador de anuncios</span>
+          <button id="notice-accept-btn" onclick="closeNotice()"
+            style="margin-left:auto;padding:4px 14px;border-radius:20px;border:1.5px solid rgba(245,158,11,.6);
+                   background:rgba(245,158,11,.15);color:#fbbf24;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">
+            Entendido
+          </button>
+        </div>
+      </div>
+      <button id="nclose" onclick="closeNotice()" style="align-self:flex-start;margin-top:1px">×</button>
+      <div id="notice-bar"></div>
+    </div>
+    <div id="epanel" class="err-panel">
+      <div class="err-card">
+        <div class="err-stripe red"></div>
+        <div class="err-body">
+          <div class="err-ico-wrap red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="err-title red">Servidor no disponible</div>
+          <div class="err-sub" id="ep-sub-txt">Este servidor no pudo cargar el contenido.</div>
+        </div>
+        <div class="err-divider"></div>
+        <div class="err-actions">
+          <button class="err-btn secondary" onclick="q('epanel').classList.remove('on')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Cerrar
+          </button>
+          <button class="err-btn primary" id="ep-nxt-btn" onclick="tryNext()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Reintentar servidores          </button>
+        </div>
+      </div>
+    </div>
+    <div id="nocont" class="err-panel">
+      <div class="err-card">
+        <div class="err-stripe amber"></div>
+        <div class="err-body">
+          <div class="err-ico-wrap amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div class="err-title amber">Contenido no disponible</div>
+          <div class="err-sub">Este contenido aún no tiene fuentes activas. Intentá de nuevo más tarde o revisá con otro servidor.</div>
+        </div>
+        <div class="err-divider"></div>
+        <div class="err-actions">
+          <button class="err-btn primary" onclick="location.reload()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Reintentar
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="wm"></div>
+  </div>
+</div>
+
+
+
+<style id="ulp-loading-bg">#iarea{overflow:hidden}#iarea .ulp-iabd{position:absolute;inset:-40px;background:#000 url('https://image.tmdb.org/t/p/w1280/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg') center/cover no-repeat;filter:blur(10px) brightness(0.45) saturate(1.1);transform:scale(1.06);z-index:0;pointer-events:none}.frm-video,.frm-video video{background:transparent!important}.frm-video.ulp-on,.frm-video.ulp-on video{background:#000!important}.ulp-loading{background:rgba(0,0,0,.28)!important}</style><style>/* [ULP-PANEL] responsive extra: celulares acostados y pantallas bajas */
+#ulp-ap-sub{white-space:nowrap}
+@media (max-height:460px){
+  #intro{justify-content:flex-start;padding-top:max(12px,5vh)}
+  #pbtn{width:58px!important;height:58px!important;margin-bottom:10px!important}
+  #card{transform:scale(.88);transform-origin:top center}
+  #ulp-autoplay-banner{bottom:8px;padding:7px 12px 7px 10px;gap:8px;min-width:0;border-radius:12px}
+  #ulp-ap-icon{display:none}
+  #ulp-ap-title{font-size:12px}
+}
+@media (max-height:300px){ #card{display:none} #intro{justify-content:center;padding-top:0} #pbtn{margin-bottom:0!important} } /* [3.10.13] sin la tarjeta, el Play va centrado (iframes bajos: celulares) */
+@media (max-width:380px){ #ulp-autoplay-banner{gap:8px;padding:8px 10px} #ulp-ap-icon{display:none} }
+
+.ulp-mf-aud{position:absolute;top:62px;right:12px;z-index:30;max-width:200px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(12,14,24,.85);color:#fff;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.ulp-sz-s .ulp-mf-aud{top:48px;right:8px;font-size:10.5px;padding:4px 6px;max-width:140px}
+.ulp-mode-hls #btn-auto-hls,.ulp-mode-iframe #btn-auto-hls,.ulp-mode-hls .drop-hls-item,.ulp-mode-iframe .drop-hls-item{display:none!important}
+.ulp-mode-hls .drop-hls-item+.drop-hls-sep,.ulp-mode-iframe .drop-hls-item+.drop-hls-sep,.drop-hls-sep.ulp-sep-off{display:none!important}</style>
+<script data-cfasync="false" src="/assets/ulp/33bf442eaa29a165471d.js"></script><script data-cfasync="false">__ulpRun("33bf442eaa29a165471d",["{\"latino\":{\"XMovie\":\"https://unlimplay.com/mf.php?man=xm-BFC5EF56B2594FC693BD7AA7F32F7B15&s=fb2f3fcbbd3400ccf01ceb20&ulpman=1&ulpmf=1&aud=lat\",\"MasterX\":\"https://unlimplay.com/mmv.php/m/603/0/0/auto/d11737fb1bcb88a0701e/index.m3u8\",\"mediafire\":\"https://unlimplay.com/mf.php?ref=movie%3A603%3A0&s=76b81e80cb145a3b8ab0e3d1&ulpmf=1\",\"streamwish\":\"https://unlimplay.com/cps.php?t=s_546243ef9676&e=1798406400&s=1aa6d511f26c367ea4b448a0&x=.m3u8\",\"streamwish 2\":\"https://unlimplay.com/cps.php?t=s_38d21c1bd139&e=1798406400&s=60ddd887566be4da0efea73c&x=.m3u8\",\"voe\":\"https://voe.sx/e/6bweamrkrctn\",\"earnvids\":\"https://vidhidepro.com/v/clhc0heqmtfh\",\"filemoon\":\"https://bysejikuar.com/e/xqxmq7ffew7c\",\"hqq\":\"https://hqq.tv/e/am15bjZGaFNsazZQQUdESHpZS1ByZz09\",\"earnvids 2\":\"https://morencius.com/embed/2gfnb79olqv0\",\"vimeos\":\"https://vimeos.net/embed-n1heuxm4500w.html\"},\"español\":{\"XMovie\":\"https://unlimplay.com/mf.php?man=xm-BFC5EF56B2594FC693BD7AA7F32F7B15&s=fb2f3fcbbd3400ccf01ceb20&ulpman=1&ulpmf=1&aud=cas\",\"streamwish\":\"https://unlimplay.com/cps.php?t=s_6aa1a7451d49&e=1798406400&s=2f606773f10baf3da13d98e3&x=.m3u8\",\"earnvids\":\"https://unlimplay.com/cps.php?t=s_91909534a95a&e=1798406400&s=e483af02f1d77801982e08a5&x=.m3u8\",\"voe\":\"https://voe.sx/e/njxvbaj9uaeg\",\"hqq\":\"https://hqq.tv/e/M3g5TnJ6NTV6U3QyYXpsMzNXTnpmUT09\"},\"subtitulado\":{\"streamwish\":\"https://unlimplay.com/cps.php?t=s_0e46da3b7b02&e=1798406400&s=b1cbc3b0966963f22a872dd2&x=.m3u8\",\"streamwish 2\":\"https://unlimplay.com/cps.php?t=s_1b5fb7a89e55&e=1798406400&s=33785b8b1ea709315212e28c&x=.m3u8\",\"voe\":\"https://voe.sx/e/iu5pmtczn0uu\",\"earnvids\":\"https://vidhidepro.com/v/2t1be43h6e2h\",\"filemoon\":\"https://bysejikuar.com/e/ng7wdwpuxov8\",\"hqq\":\"https://hqq.tv/e/dmhSNVdCR2QrcE9wTnVKS1lLZXR6UT09\",\"earnvids 2\":\"https://morencius.com/embed/85vo6rpvfi86\"}}","{\"latino\":{\"streamwish\":\"https://hglink.to/e/ssmlcs645rjn\",\"streamwish 2\":\"https://streamwish.to/e/cvo7cu3rk3bj\"},\"español\":{\"streamwish\":\"https://hglink.to/e/plx43nz3h26l\",\"earnvids\":\"https://morencius.com/embed/mgcv63npnz6r\"},\"subtitulado\":{\"streamwish\":\"https://hglink.to/e/3vz2vhlsnfio\",\"streamwish 2\":\"https://streamwish.to/e/w7h1h7g1xtuy\"}}","false","{}","\"https:\\/\\/sololatino.unlimplay.com\"","\"603\"","\"\"","null","null","\"http:\\/\\/unlimplay.com\\/f.php?_sw=1&v=7\"","\"http:\\/\\/unlimplay.com\\/f.php?_embedproxy=1\"","[\"fastream\"]","{\"on\":true,\"wait\":2500,\"key\":\"movie:603\",\"g\":{\"xserie\":{\"ms\":10666,\"r\":0.987,\"n\":89379},\"mediafire\":{\"ms\":5793,\"r\":0.537,\"n\":18183},\"streamwish\":{\"ms\":8958,\"r\":0.151,\"n\":60297},\"xmovie\":{\"ms\":9943,\"r\":0.992,\"n\":61977},\"earnvids\":{\"ms\":8008,\"r\":0.18,\"n\":12382},\"vidara\":{\"ms\":15377,\"r\":0,\"n\":1084},\"doodstream\":{\"ms\":8000,\"r\":0,\"n\":1204},\"voe\":{\"ms\":7238,\"r\":0,\"n\":2508},\"filemoon\":{\"ms\":7063,\"r\":0,\"n\":194},\"hls\":{\"ms\":3760,\"r\":0,\"n\":1170},\"vimeos\":{\"ms\":4284,\"r\":0,\"n\":835},\"byse\":{\"ms\":8000,\"r\":0,\"n\":295},\"direct\":{\"ms\":8000,\"r\":0,\"n\":6},\"mp4upload\":{\"ms\":8000,\"r\":0,\"n\":38},\"hqq\":{\"ms\":8000,\"r\":0,\"n\":29},\"streamtape\":{\"ms\":8000,\"r\":0,\"n\":310},\"lamovie\":{\"ms\":8000,\"r\":0,\"n\":47},\"netu\":{\"ms\":8000,\"r\":0,\"n\":38},\"febbox1080p\":{\"ms\":8000,\"r\":0,\"n\":45},\"febbox360p\":{\"ms\":8000,\"r\":0,\"n\":41},\"vidhide\":{\"ms\":8000,\"r\":0,\"n\":15},\"filelions\":{\"ms\":8000,\"r\":0,\"n\":4},\"yourupload\":{\"ms\":8000,\"r\":0,\"n\":55},\"okru\":{\"ms\":8343,\"r\":0.38,\"n\":41},\"wolfstream\":{\"ms\":8000,\"r\":0,\"n\":3},\"febbox4k\":{\"ms\":8000,\"r\":0,\"n\":4},\"febbox720p\":{\"ms\":8000,\"r\":0,\"n\":46},\"streamsb\":{\"ms\":8000,\"r\":0,\"n\":6},\"moviex\":{\"ms\":13130,\"r\":0.586,\"n\":101},\"mmovie\":{\"ms\":6382,\"r\":0.488,\"n\":18},\"masterx\":{\"ms\":4159,\"r\":0.288,\"n\":86849},\"streamhg\":{\"ms\":6141,\"r\":1,\"n\":2}},\"t\":{\"latino\":{\"XMovie\":{\"ms\":2129,\"ok\":1,\"f\":0,\"age\":1402},\"mediafire\":{\"ms\":4816,\"ok\":0,\"f\":2,\"age\":522237},\"streamwish\":{\"ms\":80839,\"ok\":0,\"f\":2,\"age\":834653},\"MasterX 1\":{\"ms\":4992,\"ok\":0,\"f\":1,\"age\":31325},\"MasterX 2\":{\"ms\":5191,\"ok\":0,\"f\":1,\"age\":31321},\"MasterX 3\":{\"ms\":18619,\"ok\":1,\"f\":0,\"age\":483914},\"MasterX\":{\"ms\":23669,\"ok\":1,\"f\":0,\"age\":241252},\"streamwish 2\":{\"ms\":9004,\"ok\":0,\"f\":1,\"age\":522325},\"MasterX 4\":{\"ms\":51646,\"ok\":1,\"f\":0,\"age\":483830}},\"español\":{\"XMovie\":{\"ms\":7537,\"ok\":1,\"f\":0,\"age\":688504},\"earnvids\":{\"ms\":16983,\"ok\":0,\"f\":1,\"age\":522302}}}}","\"https:\\/\\/cdn.jsdelivr.net\\/npm\\/hls.js@1.7.4\\/dist\\/hls.min.js\"","\"http:\\/\\/unlimplay.com\\/f.php?_hlsextract=1\"","\"\\/f.php\"","true","true","1000","12","true","18000","\"\\/f.php?_perr=1\"","\"\\/f.php?_alldead=1\"","4","\"ulp_pos:movie:603\"","\"NjAzOm1vdmllOjE3OTgzODQ5OTc6NzQzZDZlMGNlMGIwYmM1ZDo1NTBlYmQ4ZjE2MzE5MDQwNWE0ZTcxMWY1YjkyNGFlOTc2YmZmNzZjYjZhMDNlNjZlNjViZGEyNjE2OTY3OTU1\"","300","300","true","{\"pmaxh\":720,\"fast\":true,\"startq\":\"auto\",\"ttfb\":6000,\"ttfbp\":12000,\"abrf\":0.85,\"autoplay\":{\"mode\":\"instant\",\"seconds\":5,\"userToggle\":true,\"default\":true,\"muted\":false},\"skipIntro\":true,\"tv\":false,\"tvScale\":1.35,\"hls\":{\"enableWorker\":true,\"maxBufferLength\":60,\"maxMaxBufferLength\":120,\"backBufferLength\":30,\"maxBufferSize\":150000000,\"maxBufferHole\":0.5,\"startLevel\":-1,\"abrEwmaDefaultEstimate\":1500000,\"testBandwidth\":false,\"capLevelToPlayerSize\":true,\"startFragPrefetch\":true,\"manifestLoadingTimeOut\":12000,\"manifestLoadingMaxRetry\":2,\"manifestLoadingRetryDelay\":500,\"levelLoadingTimeOut\":12000,\"levelLoadingMaxRetry\":2,\"levelLoadingRetryDelay\":500,\"fragLoadingTimeOut\":20000,\"fragLoadingMaxRetry\":4,\"lowLatencyMode\":false}}","{\"verify_hls\":\"Buscando fuente...\",\"resume_from\":\"Continuando desde {time}\",\"resume_restart\":\"Empezar de nuevo\",\"skip_intro\":\"Saltar intro\",\"skip_recap\":\"Saltar resumen\",\"skip_credits\":\"Saltar créditos\",\"next_title\":\"Próximo episodio\",\"next_season\":\"Próxima temporada\",\"next_now\":\"Ver ahora\",\"next_cancel\":\"Cancelar\",\"verify_conn\":\"Conectando...\",\"buffering\":\"Cargando buffer… {p}%\",\"proxy\":\"Conectando por el proxy…\",\"retry\":\"Reintentando…\",\"hls_failed\":\"HLS falló. Probando \\\"{server}\\\"…\",\"no_response\":\"\\\"{from}\\\" no respondió. Probando \\\"{to}\\\"…\",\"skip_nohls\":\"Sin HLS en {server}: probando el siguiente\",\"try_other\":\"¿No carga? Probar otro\",\"err_title\":\"Servidor no disponible\",\"err_text\":\"Este servidor no pudo cargar el contenido.\",\"err_retry\":\"Reintentar servidores\",\"nocont_title\":\"Contenido no disponible\",\"nocont_text\":\"Este contenido aún no tiene fuentes activas. Intentá de nuevo más tarde o revisá con otro servidor.\",\"status_verify\":\"VERIFICANDO…\",\"status_online\":\"ONLINE\",\"status_offline\":\"OFFLINE\",\"logo_text\":\"UNLIMPLAY\",\"logo_sub\":\"PATROCINADOR OFICIAL DE CINEHAX.COM\",\"verifier\":[\"Verificando servidores HLS…\",\"Conectando con fuentes de video…\",\"Comprobando disponibilidad de servidores…\",\"Verificando calidad de transmisión…\",\"Verificando idiomas disponibles…\",\"Casi listo, finalizando verificación…\"]}","\"https://unlimplay.com/img/unlimplay-player\"","\"hls\"","[\"latino\",\"español\",\"subtitulado\"]","{\"vastTags\":[],\"skipAfter\":5,\"muteOnStart\":false,\"corsProxy\":\"\",\"autoAdvance\":true,\"maxDuration\":0,\"maxAds\":0,\"onChange\":true,\"cooldown\":0,\"timeout\":6}","{\"ADS\":{\"enabled\":false,\"networks\":[{\"type\":\"ins\",\"script\":\"https://cvt-s2.agl003.com/o/s/114ceb8fd4b175d08f041c62576b2f82.js\",\"zone\":\"\",\"ins\":[{\"cls\":\"604c7625\",\"key\":\"13f66f3b-27de-46da-8e3a-432dd5146afe\",\"cphost\":\"d095141dbe054eaa8e17c80ab755790c|unlimplay.com\",\"cpdomain\":\"unlimplay.com\",\"slot\":\"movie\"},{\"cls\":\"604c7625\",\"key\":\"d7da2793-cc3a-4d10-a59e-1cb9b54c23c7\",\"cphost\":\"d095141dbe054eaa8e17c80ab755790c|unlimplay.com\",\"cpdomain\":\"unlimplay.com\",\"slot\":\"movie\"}],\"pop\":\"https://cvt-s2.agl003.com/dr/ZHIvM2UWNTliZDAtMTJiZSWWMDIzLTgxM2EtYjU4YTVlN2Y4NmI4?cp.host=d095141dbe054eaa8e17c80ab755790c|unlimplay.com&cp.domain=unlimplay.com\"}]}}","0","\"603\"","0","0"],0)</script><script data-cfasync="false" src="/assets/ulp/9aef5b6248dcdf270956.js"></script><script data-cfasync="false">__ulpRun("9aef5b6248dcdf270956",["\"https:\\/\\/unlimplay.com\\/tv\\/\"","\"movie\\/603\"","\"Matrix\"","\"unlimplay.com\"","false","\"mobile\"","true"],0)</script>
+<style>
+/* ── Toast de acciones del topbar ── */
+#ulp-toast{
+  position:fixed;bottom:68px;left:50%;transform:translateX(-50%) translateY(8px);
+  background:rgba(10,11,18,.88);border:1px solid rgba(255,255,255,.12);
+  color:rgba(255,255,255,.9);font-size:12px;font-weight:600;letter-spacing:.2px;
+  padding:7px 16px;border-radius:20px;white-space:nowrap;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 4px 18px rgba(0,0,0,.55);
+  pointer-events:none;z-index:9999;
+  opacity:0;transition:opacity .2s ease,transform .2s cubic-bezier(.34,1.2,.64,1);
+}
+#ulp-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<script data-cfasync="false">
+// ── Toast de acciones del topbar ──────────────────────────────────────────────
+(function(){
+  let _toastEl = null, _toastTimer = null;
+  window.ulpToast = function(msg) {
+    if (!_toastEl) {
+      _toastEl = document.createElement('div');
+      _toastEl.id = 'ulp-toast';
+      document.body.appendChild(_toastEl);
+    }
+    _toastEl.textContent = msg;
+    _toastEl.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => { _toastEl.classList.remove('show'); }, 1800);
+  };
+})();
+</script>
+
+<script data-cfasync="false">
+// ── BLOQUEO DE DEVTOOLS ───────────────────────────────────────────────────────
+(function(){
+    // 1) Deshabilitar click derecho
+    document.addEventListener('contextmenu', function(e){ e.preventDefault(); return false; });
+
+    // 2) Bloquear atajos de teclado F12, Ctrl+Shift+I/J/C/U, Ctrl+U
+    //    + Atajos propios: F = fullscreen, P = PiP
+    document.addEventListener('keydown', function(e){
+        if(
+            e.key === 'F12' ||
+            (e.ctrlKey && e.shiftKey && ['I','i','J','j','C','c','K','k'].includes(e.key)) ||
+            (e.ctrlKey && ['U','u'].includes(e.key)) ||
+            (e.metaKey && e.altKey && ['I','i','J','j','C','c'].includes(e.key))
+        ){
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+        // F = fullscreen (solo cuando no se está escribiendo en un input)
+        const tag = document.activeElement && document.activeElement.tagName;
+        if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if(e.key === 'f' || e.key === 'F'){
+            if(!e.ctrlKey && !e.metaKey && !e.shiftKey){
+                e.preventDefault();
+                if(typeof toggleFullscreen === 'function') toggleFullscreen();
+            }
+        }
+        // P = picture-in-picture
+        if(e.key === 'p' || e.key === 'P'){
+            if(!e.ctrlKey && !e.metaKey && !e.shiftKey){
+                e.preventDefault();
+                if(typeof togglePip === 'function') togglePip();
+            }
+        }
+        // H = ocultar/mostrar barra
+        if(e.key === 'h' || e.key === 'H'){
+            if(!e.ctrlKey && !e.metaKey && !e.shiftKey){
+                e.preventDefault();
+                if(typeof toggleTopbar === 'function') toggleTopbar();
+            }
+        }
+    }, true);
+
+    // 3) Deshabilitar selección de texto solo en desktop
+    if (!('ontouchstart' in window)) {
+        document.addEventListener('selectstart', function(e){ e.preventDefault(); });
+    }
+})();
+</script>
+<script data-cfasync="false">try{console.log("[ULP] tiempos ms",{"total":14,"cache":"hit"})}catch(e){}</script><script data-cfasync="false">if(typeof finalizePlayer==="function"){finalizePlayer({"latino":{"XMovie":"https://unlimplay.com/mf.php?man=xm-BFC5EF56B2594FC693BD7AA7F32F7B15&s=fb2f3fcbbd3400ccf01ceb20&ulpman=1&ulpmf=1&aud=lat","MasterX":"https://unlimplay.com/mmv.php/m/603/0/0/auto/d11737fb1bcb88a0701e/index.m3u8","mediafire":"https://unlimplay.com/mf.php?ref=movie%3A603%3A0&s=76b81e80cb145a3b8ab0e3d1&ulpmf=1","streamwish":"https://unlimplay.com/cps.php?t=s_546243ef9676&e=1798406400&s=1aa6d511f26c367ea4b448a0&x=.m3u8","streamwish 2":"https://unlimplay.com/cps.php?t=s_38d21c1bd139&e=1798406400&s=60ddd887566be4da0efea73c&x=.m3u8","voe":"https://voe.sx/e/6bweamrkrctn","earnvids":"https://vidhidepro.com/v/clhc0heqmtfh","filemoon":"https://bysejikuar.com/e/xqxmq7ffew7c","hqq":"https://hqq.tv/e/am15bjZGaFNsazZQQUdESHpZS1ByZz09","earnvids 2":"https://morencius.com/embed/2gfnb79olqv0","vimeos":"https://vimeos.net/embed-n1heuxm4500w.html"},"español":{"XMovie":"https://unlimplay.com/mf.php?man=xm-BFC5EF56B2594FC693BD7AA7F32F7B15&s=fb2f3fcbbd3400ccf01ceb20&ulpman=1&ulpmf=1&aud=cas","streamwish":"https://unlimplay.com/cps.php?t=s_6aa1a7451d49&e=1798406400&s=2f606773f10baf3da13d98e3&x=.m3u8","earnvids":"https://unlimplay.com/cps.php?t=s_91909534a95a&e=1798406400&s=e483af02f1d77801982e08a5&x=.m3u8","voe":"https://voe.sx/e/njxvbaj9uaeg","hqq":"https://hqq.tv/e/M3g5TnJ6NTV6U3QyYXpsMzNXTnpmUT09"},"subtitulado":{"streamwish":"https://unlimplay.com/cps.php?t=s_0e46da3b7b02&e=1798406400&s=b1cbc3b0966963f22a872dd2&x=.m3u8","streamwish 2":"https://unlimplay.com/cps.php?t=s_1b5fb7a89e55&e=1798406400&s=33785b8b1ea709315212e28c&x=.m3u8","voe":"https://voe.sx/e/iu5pmtczn0uu","earnvids":"https://vidhidepro.com/v/2t1be43h6e2h","filemoon":"https://bysejikuar.com/e/ng7wdwpuxov8","hqq":"https://hqq.tv/e/dmhSNVdCR2QrcE9wTnVKS1lLZXR6UT09","earnvids 2":"https://morencius.com/embed/85vo6rpvfi86"}});}</script>
+<script data-cfasync="false">(function(){var _wUrl="https:\/\/vimeos.unlimplay.com\/?id=603";var _proxy="https:\/\/vimeos.unlimplay.com\/stream.m3u8?url=";    fetch(_wUrl,{headers:{'Accept':'application/json'}})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){
+        if(!d||!d.embeds||!d.embeds.latino||!d.embeds.latino.direct) return;
+        var raw = d.embeds.latino.direct;
+        if(typeof injectDirectServer==='function') injectDirectServer(raw); // SW inyecta Referer
+      })
+      .catch(function(){});
+  })();</script>
+<style>
+.ulp-skip{position:absolute;right:28px;bottom:96px;z-index:60;display:flex;align-items:center;gap:10px;padding:11px 20px 11px 16px;border-radius:12px;
+  background:rgba(12,14,24,.82);color:#fff;border:1px solid rgba(255,255,255,.22);font:600 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden;opacity:0;transform:translateY(8px);
+  transition:opacity .25s,transform .25s,background .15s;pointer-events:none}
+.ulp-skip.on{opacity:1;transform:none;pointer-events:auto}
+.ulp-skip:hover,.ulp-skip:focus{background:rgba(255,255,255,.95);color:#0b0d16;outline:none}
+.ulp-skip:focus-visible{box-shadow:0 0 0 3px #8b5cf6,0 8px 28px rgba(0,0,0,.45)}
+.ulp-skip svg{width:18px;height:18px;flex:none}
+.ulp-skip .bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#6366f1,#a855f7);width:0}
+.ulp-next{position:absolute;right:28px;bottom:96px;z-index:61;width:340px;max-width:calc(100% - 32px);border-radius:16px;overflow:hidden;
+  background:rgba(12,14,24,.9);border:1px solid rgba(255,255,255,.16);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;pointer-events:none}
+.ulp-next.on{opacity:1;transform:none;pointer-events:auto}
+.ulp-next .th{position:relative;aspect-ratio:16/9;background:#1b1e2c center/cover no-repeat}
+.ulp-next .th:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(12,14,24,.95))}
+.ulp-next .lb{position:absolute;left:14px;bottom:10px;z-index:1;right:14px}
+.ulp-next .lb small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c4b5fd;font-weight:700}
+.ulp-next .lb b{display:block;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ulp-next .tl{height:4px;background:rgba(255,255,255,.12)}
+.ulp-next .tl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6366f1,#a855f7,#a3e635)}
+.ulp-next .bt{display:flex;gap:8px;padding:12px}
+.ulp-next button{flex:1;padding:11px 10px;border-radius:10px;border:0;font:700 13px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.ulp-next .go{background:#fff;color:#0b0d16}
+.ulp-next .cx{background:rgba(255,255,255,.1);color:#fff}
+.ulp-next button:focus{outline:none;box-shadow:0 0 0 3px #8b5cf6}
+/* Reproductor chico (embed en celular): todo más compacto, la tarjeta en una sola franja */
+.ulp-sz-s .ulp-skip{right:10px;bottom:52px;padding:7px 12px 7px 10px;gap:6px;font-size:12px;border-radius:9px}
+.ulp-sz-s .ulp-skip svg{width:13px;height:13px}
+.ulp-sz-s .ulp-next{right:8px;bottom:50px;width:250px;border-radius:11px;display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;align-items:center}
+.ulp-sz-s .ulp-next .th{grid-row:1;grid-column:1;aspect-ratio:16/9;margin:7px 0 7px 7px;border-radius:6px;overflow:hidden}
+.ulp-sz-s .ulp-next .th:after{display:none}
+.ulp-sz-s .ulp-next .lb{position:static;grid-row:1;grid-column:2;padding:0 10px}
+.ulp-sz-s .ulp-next .th .lb{display:none}
+.ulp-sz-s .ulp-next .lb2{display:block;min-width:0;overflow:hidden}
+.ulp-sz-s .ulp-next .lb small{font-size:9px;letter-spacing:.05em}
+.ulp-sz-s .ulp-next .lb b{font-size:12px;margin-top:2px}
+.ulp-sz-s .ulp-next .tl{grid-row:2;grid-column:1/3;height:3px;order:3}
+.ulp-sz-s .ulp-next .bt{grid-column:1/3;padding:6px 8px 7px;gap:6px}
+.ulp-sz-s .ulp-next .bt button{padding:6px 6px;font-size:11px;line-height:1.2;border-radius:7px;gap:5px;white-space:nowrap}
+.ulp-sz-s .ulp-next .lb small,.ulp-sz-s .ulp-next .lb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ulp-sz-s .ulp-next button svg{width:12px;height:12px}
+.ulp-sz-xs .ulp-next{width:210px;grid-template-columns:64px minmax(0,1fr)}
+.ulp-sz-xs .ulp-skip{bottom:46px;font-size:11px;padding:6px 10px 6px 9px}
+.ulp-next .lb2{display:none}
+.ulp-tv .ulp-skip{font-size:22px;padding:18px 30px;bottom:130px;right:56px;border-radius:16px}.ulp-tv .ulp-skip svg{width:26px;height:26px}
+.ulp-tv .ulp-next{width:500px;right:56px;bottom:130px}.ulp-tv .ulp-next .lb b{font-size:22px}.ulp-tv .ulp-next .lb small{font-size:14px}
+.ulp-tv .ulp-next button{font-size:20px;padding:16px}.ulp-tv .ulp-next .tl{height:6px}
+.ulp-tv .ulp-skip:focus,.ulp-tv .ulp-next button:focus{transform:scale(1.06);box-shadow:0 0 0 4px #a855f7}
+</style>
+<script data-cfasync="false" src="/assets/ulp/c47cb88888901a3092f0.js"></script><script data-cfasync="false">__ulpRun("c47cb88888901a3092f0",["{\"on\":true,\"skip\":true,\"auto\":false,\"creditsMovie\":true,\"next\":true,\"before\":20,\"count\":10,\"mode\":\"auto\",\"type\":\"movie\",\"id\":603,\"s\":0,\"e\":0,\"txt\":{\"intro\":\"Saltar intro\",\"recap\":\"Saltar resumen\",\"credits\":\"Saltar cr\\u00e9ditos\",\"next\":\"Pr\\u00f3ximo episodio\",\"season\":\"Pr\\u00f3xima temporada\",\"now\":\"Ver ahora\",\"cancel\":\"Cancelar\"}}"],0)</script><style>
+.ulp-resume{position:absolute;left:14px;bottom:96px;z-index:62;display:flex;align-items:center;gap:4px;padding:5px 5px 5px 14px;border-radius:999px;
+  background:rgba(12,14,24,.85);border:1px solid rgba(255,255,255,.16);color:#e5e7eb;font:500 13px system-ui,-apple-system,'Segoe UI',sans-serif;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.ulp-resume.on{opacity:1;transform:none;pointer-events:auto}
+.ulp-resume button{margin-left:8px;padding:6px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.ulp-resume button:hover,.ulp-resume button:focus{background:#fff;color:#0b0d16;outline:none}
+.ulp-sz-s .ulp-resume{left:8px;bottom:50px;font-size:11px;padding:3px 3px 3px 10px}.ulp-sz-s .ulp-resume button{font-size:10.5px;padding:4px 9px;margin-left:5px}
+.ulp-tv .ulp-resume{font-size:20px;left:56px;bottom:130px;padding:8px 8px 8px 22px}.ulp-tv .ulp-resume button{font-size:18px;padding:10px 18px}
+</style>
+<script data-cfasync="false">
+// ═══ [ULP-PANEL] Seguir desde donde quedó (por película / capítulo) ═══
+// Se guarda en el navegador del visitante cada 5 s. También al cambiar de servidor: el nuevo arranca en el mismo minuto.
+// v3.9.18: el aviso sale recién cuando el video ya se está viendo (no mientras carga el HLS) y "Empezar de nuevo"
+// vale para toda la página: si el servidor falla y entra otro, o hls.js termina de cargar, ya no vuelve al minuto viejo.
+(function () {
+    var R = {"on":true,"chip":false,"min":30,"days":60,"key":"ulp_pos:movie:603","id":603,"txt":{"from":"Continuando desde {time}","restart":"Empezar de nuevo"}};
+    if (!R.on || !R.id || ULP_SRV_MODE === 'iframe') return;
+    var mem = null; // si el navegador bloquea localStorage (iframe de terceros), al menos sirve al cambiar de servidor
+    var resetAt = 0;  // momento en que se tocó "Empezar de nuevo": lo guardado antes ya no vale
+    var guard = null; // {t, until}: después de reiniciar, nadie (hls.js, reintentos) puede volver a ese minuto
+    function valid(x) { return x && typeof x.t === 'number' && Date.now() - x.at < R.days * 864e5 && x.at > resetAt; }
+    // [3.10.1] ?ulp_t=SEG: minuto que manda la página que embebe (CinePanel con cuenta: seguir en otro dispositivo)
+    var urlT = 0; try { urlT = Math.max(0, parseInt(new URLSearchParams(location.search).get('ulp_t') || '0', 10) || 0); } catch (_) {}
+    function load() { var x = null; try { x = JSON.parse(localStorage.getItem(R.key) || 'null'); } catch (_) {} if (valid(x)) return x; if (valid(mem)) return mem; return urlT > 0 && !resetAt ? { t: urlT, d: 0, at: Date.now() } : null; }
+    function save(t, d) { var x = { t: Math.floor(t), d: Math.floor(d || 0), at: Date.now() }; mem = x; try { localStorage.setItem(R.key, JSON.stringify(x)); } catch (_) {} }
+    function clear() { mem = null; try { localStorage.removeItem(R.key); } catch (_) {} }
+    function isMain(v) { return v && v.tagName === 'VIDEO' && v.id !== 'vast-video' && v.closest && v.closest('#iarea'); }
+    function guarded(t) { if (guard && Date.now() > guard.until) guard = null; return !!(guard && Math.abs(t - guard.t) < 4); }
+    function fmt(t) { t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+    var chip = document.createElement('div'); chip.className = 'ulp-resume';
+    chip.innerHTML = '<span></span><button type="button"></button>';
+    var chipT = null, chipV = null, lastSave = 0;
+    function restart(t) {
+        resetAt = Date.now(); clear(); lastSave = 0;
+        guard = { t: t, until: Date.now() + 20000 };
+        var vs = document.querySelectorAll('#iarea video');
+        for (var i = 0; i < vs.length; i++) if (isMain(vs[i])) { try { vs[i].currentTime = 0; } catch (_) {} }
+        hide();
+    }
+    function showChip(v, t) {
+        var a = document.getElementById('iarea') || document.body; if (chip.parentNode !== a) a.appendChild(chip);
+        chip.querySelector('span').textContent = String(R.txt.from || 'Continuando desde {time}').split('{time}').join(fmt(t));
+        var b = chip.querySelector('button'); b.textContent = R.txt.restart || 'Empezar de nuevo';
+        b.onclick = function (e) { e.stopPropagation(); restart(t); };
+        chipV = v; chip.classList.add('on'); clearTimeout(chipT); chipT = setTimeout(hide, 8000);
+    }
+    function hide() { chipV = null; chip.classList.remove('on'); if (document.activeElement === chip.querySelector('button')) chip.querySelector('button').blur(); }
+    document.addEventListener('loadedmetadata', function (e) {
+        var v = e.target; if (!isMain(v)) return;
+        if (chipV && chipV !== v) hide(); // el aviso era de otro servidor
+        // una vez por fuente: un reintento del mismo servidor (MediaSource nueva) también sigue en el minuto guardado
+        var src = v.currentSrc || v.src || '';
+        if (v._ulpRsSrc === src) return; v._ulpRsSrc = src;
+        var x = load(), d = v.duration; if (!x || !isFinite(d) || d < 120) return;
+        if (!(x.t >= R.min && x.t < d - 60 && x.t < d * 0.95)) return;
+        try { v.currentTime = x.t; } catch (_) { return; }
+        // El aviso recién cuando el video se está viendo: mientras carga el HLS el servidor todavía puede fallar
+        var onPlay = function () {
+            v.removeEventListener('playing', onPlay);
+            if (!isMain(v) || (v.currentSrc || v.src || '') !== src || x.at <= resetAt) return;
+            if (Math.abs(v.currentTime - x.t) > 30) return; // no llegó a ese minuto: no tiene sentido avisar
+            if (R.chip === false) return; // [ULP-PANEL] opción: seguir directo, sin aviso ni "Empezar de nuevo"
+            showChip(v, x.t);
+        };
+        v.addEventListener('playing', onPlay);
+    }, true);
+    // Después de "Empezar de nuevo": si algo vuelve a llevar el video al minuto viejo, se corrige
+    document.addEventListener('seeking', function (e) {
+        var v = e.target; if (!isMain(v) || !guard) return;
+        if (guarded(v.currentTime)) { try { v.currentTime = 0; } catch (_) {} }
+    }, true);
+    function track(v, force) {
+        if (!isMain(v)) return; var t = v.currentTime, d = v.duration;
+        if (!isFinite(t) || !isFinite(d) || d < 120) return;
+        if (d - t < 60 || t > d * 0.95) { clear(); return; } // la terminó: la próxima vez arranca de cero
+        if (t < R.min || guarded(t)) return;
+        var now = Date.now(); if (!force && now - lastSave < 5000) return;
+        lastSave = now; save(t, d);
+    }
+    document.addEventListener('timeupdate', function (e) { if (!e.target.paused) track(e.target, false); }, true);
+    document.addEventListener('pause', function (e) { track(e.target, true); }, true);
+    document.addEventListener('ended', function (e) { if (isMain(e.target)) clear(); }, true);
+    function flush() { var vs = document.querySelectorAll('#iarea video'); for (var i = 0; i < vs.length; i++) if (vs[i].currentTime > 0 && !vs[i].ended) track(vs[i], true); }
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+})();
+</script>
+<script data-cfasync="false">
+// ═══ [3.10.1] Progreso para «Seguir viendo» de la página que embebe (CinePanel) ═══
+// Cada 10 s mientras se ve, al pausar y al terminar: {source:'unlimplay', type:'progress', t, d}. Solo el video principal.
+(function () {
+    if (window.parent === window) return;
+    var base = { source: 'unlimplay', tmdbId: "603", season: 0, episode: 0 };
+    var last = 0;
+    function isMain(v) { return v && v.tagName === 'VIDEO' && v.id !== 'vast-video' && v.closest && v.closest('#iarea'); }
+    function post(o) { try { window.parent.postMessage(Object.assign({}, base, o), '*'); } catch (_) {} }
+    function tell(v, force) {
+        if (!isMain(v)) return; var t = v.currentTime, d = v.duration;
+        if (!isFinite(t) || !isFinite(d) || d < 60 || t < 1) return;
+        var now = Date.now(); if (!force && now - last < 10000) return;
+        last = now; post({ type: 'progress', event: 'progress', t: Math.floor(t), d: Math.floor(d) });
+    }
+    document.addEventListener('timeupdate', function (e) { if (!e.target.paused) tell(e.target, false); }, true);
+    document.addEventListener('pause', function (e) { tell(e.target, true); }, true);
+    document.addEventListener('ended', function (e) { var v = e.target; if (isMain(v) && isFinite(v.duration)) post({ type: 'progress', event: 'ended', t: Math.floor(v.duration), d: Math.floor(v.duration), ended: 1 }); }, true);
+    window.addEventListener('pagehide', function () { var vs = document.querySelectorAll('#iarea video'); for (var i = 0; i < vs.length; i++) if (!vs[i].ended) tell(vs[i], true); });
+})();
+</script>
+<script data-cfasync="false">
+// ═══ [ULP-PANEL] MODO TV: control remoto (flechas, OK, Atrás, teclas multimedia) ═══
+(function () {
+    if (!ULP_RT.tv) return;
+    var root = document.documentElement;
+    root.classList.add('ulp-tv');
+    var SEL = 'button,a[href],input,select,[tabindex]:not([tabindex="-1"]),.drop-item,.ulp-prog-wrap';
+    function isVis(el) {
+        if (!el || el.disabled) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) return false;
+        for (var n = el; n && n !== document.body; n = n.parentElement) {
+            var cs = getComputedStyle(n);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+        }
+        return true;
+    }
+    function list() { return Array.prototype.filter.call(document.querySelectorAll(SEL), isVis); }
+    // Los items de menú son <div>: hacerlos alcanzables con el control
+    function tabify() {
+        Array.prototype.forEach.call(document.querySelectorAll('.drop-item:not([tabindex]),.ulp-prog-wrap:not([tabindex]),[onclick]:not(button):not(a):not([tabindex])'), function (e) { e.tabIndex = 0; });
+    }
+    new MutationObserver(tabify).observe(document.body, { childList: true, subtree: true });
+    tabify();
+    // Navegación espacial: el elemento más cercano en la dirección de la flecha
+    function move(dir) {
+        var cur = document.activeElement, items = list();
+        if (!items.length) return false;
+        if (!cur || cur === document.body || items.indexOf(cur) < 0) { (document.getElementById('pbtn') && isVis(document.getElementById('pbtn')) ? document.getElementById('pbtn') : items[0]).focus(); return true; }
+        var r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bd = 1e9;
+        items.forEach(function (el) {
+            if (el === cur) return;
+            var b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, dx = x - cx, dy = y - cy, p, o;
+            if (dir === 'left') { if (dx > -4) return; p = -dx; o = Math.abs(dy); }
+            else if (dir === 'right') { if (dx < 4) return; p = dx; o = Math.abs(dy); }
+            else if (dir === 'up') { if (dy > -4) return; p = -dy; o = Math.abs(dx); }
+            else { if (dy < 4) return; p = dy; o = Math.abs(dx); }
+            var d = p + o * 2.5;
+            if (d < bd) { bd = d; best = el; }
+        });
+        if (best) { best.focus(); if (best.scrollIntoView) best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return true; }
+        return false;
+    }
+    function video() {
+        var vs = document.querySelectorAll('video');
+        for (var i = 0; i < vs.length; i++) if (vs[i].id !== 'vast-video' && vs[i].readyState > 0 && isVis(vs[i])) return vs[i];
+        return null;
+    }
+    function ctrlWrap() { var c = document.querySelector('.ulp-ctrl'); return c && isVis(c.parentElement) ? c.parentElement : null; }
+    function wake() { var w = ctrlWrap(); if (w) w.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); return w; }
+    function seek(sec) { var v = video(); if (v && isFinite(v.duration)) { v.currentTime = Math.max(0, Math.min(v.duration - 1, v.currentTime + sec)); wake(); } }
+    function playPause(force) {
+        var intro = document.getElementById('pbtn');
+        if (intro && isVis(intro) && typeof launch === 'function' && !_userPlayed) { launch(); return; }
+        var v = video(); if (!v) return;
+        if (force === 'play' || (force !== 'pause' && v.paused)) v.play(); else v.pause();
+        wake();
+    }
+    // [3.9.81] Control remoto desde el celular (página /tv, «Ver en la TV»)
+    window.ulpRemote = { pp: function () { playPause(); }, play: function () { playPause('play'); }, pause: function () { playPause('pause'); }, seek: function (s) { seek(s); } };
+    var K = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 27: 'back', 8: 'back', 10009: 'back', 461: 'back', 166: 'back',
+              415: 'play', 19: 'pause', 10252: 'pp', 179: 'pp', 417: 'ff', 412: 'rw', 228: 'ff', 227: 'rw', 413: 'stop' };
+    var N = { ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', Enter: 'ok', Escape: 'back', GoBack: 'back', BrowserBack: 'back', Backspace: 'back',
+              MediaPlay: 'play', MediaPause: 'pause', MediaPlayPause: 'pp', MediaFastForward: 'ff', MediaRewind: 'rw', MediaStop: 'stop', MediaTrackNext: 'ff', MediaTrackPrevious: 'rw' };
+    window.addEventListener('keydown', function (e) {
+        var k = N[e.key] || K[e.keyCode]; if (!k) return;
+        var a = document.activeElement, tag = a && a.tagName;
+        if ((tag === 'INPUT' && a.type !== 'checkbox' && a.type !== 'range') || tag === 'TEXTAREA') { if (k !== 'back') return; }
+        var done = true, inCtrl = a && a !== document.body && list().indexOf(a) >= 0;
+        switch (k) {
+            case 'play': playPause('play'); break;
+            case 'pause': playPause('pause'); break;
+            case 'pp': playPause(); break;
+            case 'stop': var v0 = video(); if (v0) v0.pause(); break;
+            case 'ff': seek(30); break;
+            case 'rw': seek(-30); break;
+            case 'ok':
+                if (inCtrl) { if (!/^(BUTTON|A|INPUT|SELECT)$/.test(tag)) a.click(); else done = false; }
+                else if (video()) { playPause(); }
+                else move('down');
+                break;
+            case 'left': case 'right':
+                if (a && a.classList && a.classList.contains('ulp-prog-wrap')) { seek(k === 'left' ? -10 : 10); break; }
+                if (inCtrl) { done = move(k); break; }
+                if (video()) { seek(k === 'left' ? -10 : 10); break; }
+                done = move(k); break;
+            case 'up': case 'down':
+                if (!inCtrl && video()) { var w = wake(); var pp = w && w.querySelector('#ulp-pp'); if (pp) pp.focus(); else move(k); break; }
+                done = move(k); break;
+            case 'back':
+                var open = document.querySelector('.drop-list.open,.open[id$="-list"],.ulp-cfg-panel.open,.ulp-spd-list.open');
+                if (open) { document.body.click(); var t = open.id && document.querySelector('[onclick*="' + open.id + '"]'); if (t) t.focus(); break; }
+                if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); break; }
+                if (inCtrl) { a.blur(); break; }
+                done = false; // dejar que el televisor haga "atrás"
+        }
+        if (done) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    // Tizen: registrar las teclas multimedia del control
+    try { if (window.tizen && tizen.tvinputdevice) ['MediaPlay', 'MediaPause', 'MediaPlayPause', 'MediaFastForward', 'MediaRewind', 'MediaStop'].forEach(function (n) { try { tizen.tvinputdevice.registerKey(n); } catch (_) {} }); } catch (_) {}
+    // Al aparecer el botón Play, enfocarlo: con OK arranca
+    var t0 = setInterval(function () { var b = document.getElementById('pbtn'); if (b && isVis(b) && !b.classList.contains('pending')) { if (!b.hasAttribute('tabindex')) b.tabIndex = 0; b.focus(); clearInterval(t0); } }, 300);
+    setTimeout(function () { clearInterval(t0); }, 60000);
+    // Pantalla completa automática al reproducir (en TV no hay barra del navegador que valga)
+    document.addEventListener('playing', function (e) {
+        var v = e.target; if (!v || v.id === 'vast-video') return;
+        if (!(document.fullscreenElement || document.webkitFullscreenElement) && typeof window.toggleFullscreen === 'function') { try { window.toggleFullscreen(); } catch (_) {} }
+    }, true);
+})();
+</script>
+<script data-cfasync="false">(function(C){try{var k="u"+Math.random().toString(36).slice(2,8),done=false;function bait(){var b=document.createElement("ins");b.className="adsbygoogle adsbox ad-banner textads banner-ads pub_300x250 ad-placement";b.setAttribute("data-ad-slot","1234567890");b.style.cssText="display:block;position:absolute;left:-10000px;top:-10000px;width:300px;height:250px";b.innerHTML="&nbsp;";(document.body||document.documentElement).appendChild(b);return b}function hidden(b){try{if(!b.parentNode||b.offsetHeight===0||b.offsetWidth===0)return true;var s=window.getComputedStyle?getComputedStyle(b):null;return !!s&&(s.display==="none"||s.visibility==="hidden")}catch(e){return false}}function probe(cb){var s=document.createElement("script"),t=0,f=false;s.async=true;s.setAttribute("data-cfasync","false");s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?_="+Date.now();s.onload=function(){if(!f){f=true;clearTimeout(t);cb(false)}};s.onerror=function(){if(!f){f=true;clearTimeout(t);cb(true)}};t=setTimeout(function(){if(!f){f=true;cb(false)}},4500);(document.head||document.documentElement).appendChild(s)}function ff(u,cb){var f=false,t=setTimeout(function(){if(!f){f=true;cb(false)}},4500);try{fetch(u+(u.indexOf("?")<0?"?":"&")+"_="+Date.now(),{mode:"no-cors",cache:"no-store",credentials:"omit"}).then(function(){if(!f){f=true;clearTimeout(t);cb(false)}},function(){if(!f){f=true;clearTimeout(t);cb(true)}})}catch(e){f=true;clearTimeout(t);cb(false)}}var G="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",D="https://securepubads.g.doubleclick.net/tag/js/gpt.js";function probeF(cb){if(!window.fetch){cb(false);return}ff(G,function(g){if(!g){cb(false);return}ff(D,function(d){if(d){cb(true);return}setTimeout(function(){ff(G,cb)},900)})})}function report(r){try{(new Image()).src=C.b+"&r="+r}catch(e){}}function show(){if(done)return;done=true;report(1);var st=document.createElement("style");st.textContent="#@@{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(5,7,12,.94);padding:12px;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:auto}#@@ .c{max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center;padding:22px 20px 18px;border-radius:18px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 40px rgba(0,0,0,.5);color:#e2e8f0;box-sizing:border-box;margin:auto}#@@ .i{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center}#@@ h2{font-size:17px;line-height:1.25;margin:0 0 8px;color:#fff;font-weight:700}#@@ p{font-size:13.5px;line-height:1.5;margin:0 0 14px;color:rgba(191,219,254,.85)}#@@ button{display:block;width:100%;border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;font-family:inherit}#@@ .a{background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff}#@@ .s{background:transparent;color:rgba(191,219,254,.7);font-weight:600;padding:7px}@media (max-height:380px){#@@{padding:8px}#@@ .c{padding:14px 16px 12px;border-radius:14px}#@@ .i{display:none}#@@ h2{font-size:15px;margin-bottom:6px}#@@ p{font-size:12px;line-height:1.4;margin-bottom:10px}#@@ button{padding:9px 12px;font-size:13px;margin-top:6px}#@@ .s{padding:5px}}@media (max-height:260px){#@@ .c{padding:10px 12px}#@@ h2{font-size:14px;margin-bottom:4px}#@@ p{font-size:11px;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#@@ button{padding:7px 10px;font-size:12.5px;margin-top:4px}}@media (max-height:380px) and (min-width:520px){#@@ .c{max-width:520px}#@@ .bt{display:flex;gap:8px}#@@ .bt button{margin-top:0}}".split("#@@").join("#"+k);(document.head||document.documentElement).appendChild(st);var o=document.createElement("div");o.id=k;o.setAttribute("role","dialog");o.innerHTML="<div class=\"c\"><div class=\"i\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#60a5fa\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"4.9\" y1=\"4.9\" x2=\"19.1\" y2=\"19.1\"/></svg></div><h2></h2><p></p><div class=\"bt\"><button class=\"a\" type=\"button\">Ya lo desactivé</button>"+(C.m==="warn"?"<button class=\"s\" type=\"button\">Continuar igual</button>":"")+"</div></div>";o.querySelector("h2").textContent=C.t;o.querySelector("p").textContent=C.x;o.querySelector(".a").onclick=function(){location.reload()};var sk=o.querySelector(".s");if(sk)sk.onclick=function(){clearInterval(iv);if(o.parentNode)o.parentNode.removeChild(o)};document.body.appendChild(o);var iv=setInterval(function(){if(C.m==="block"){if(!o.parentNode)document.body.appendChild(o);o.style.display="flex";var v=document.getElementsByTagName("video"),i;for(i=0;i<v.length;i++){try{if(!v[i].paused)v[i].pause()}catch(e){}}}},400)}function run(){var b=bait();setTimeout(function(){var h=hidden(b);try{b.parentNode&&b.parentNode.removeChild(b)}catch(e){}if(h){show();return}probeF(function(fb){if(fb){show();return}probe(function(bl){if(!bl){report(0);return}setTimeout(function(){probe(function(b2){if(b2)show();else report(0)})},900)})})},1200)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();}catch(e){}})({"m":"block","t":"Desactivá el bloqueador de anuncios","x":"Este contenido es gratis gracias a la publicidad. Pausá tu bloqueador de anuncios en este sitio (o agregalo a los permitidos) y tocá «Ya lo desactivé».","b":"https://unlimplay.com/f.php?_aab=1"});</script><script>window.__CF$cv$params={r:'a7094c0a2da31171',t:'MTc5ODM4NDY5Nw==',u:'01a2b814c28c71788035057035e06f97',ut:'CqqTwBSuGW6oeQIS_BwSYtd-YPwon74RXLV7qEGCYTpKd9CpIGiO3-nLowxnnkA_yuX_HqmL-dl1DYR_jW1X7nGFY_ekJnMKgslZmFPIEJk3HQmY1vsRdnRfucDcR3NNZ8VoxsRXNLekGPOb5X08yHk5FCq4GC8kkP1KPIyMTg22JOhuvQyPlFNKxP9JiQfZ4g',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a7094c0a2da31171',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+</html>

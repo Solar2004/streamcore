@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: streamcore
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step: zero npm dependencies"
+    startCommand: "node bin/start.js"
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: SC_PROBE_STREAMS
+        value: "1"
+      - key: SC_HTTP_TIMEOUT_MS
+        value: "15000"
+      # Optional overrides / Cloudflare cookies (set in the Render dashboard,
+      # never commit them):
+      # - key: SC_BASE_ANIMEONLINE
+      #   value: https://ww3.animeonline.ninja
+      # - key: SC_COOKIES_JSON
+      #   sync: false
+      # - key: SC_USER_AGENT
+      #   sync: false

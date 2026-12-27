@@ -1,0 +1,8 @@
+node_modules/
+config/cookies.json
+cloudstream/.gradle/
+cloudstream/build/
+cloudstream/*/build/
+*.log
+!docs/smoke-last.log
+.DS_Store

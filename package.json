@@ -1,0 +1,16 @@
+{
+  "name": "streamcore",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One scraping core, two surfaces: Stremio add-on + CloudStream extension bridge.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bin/start.js",
+    "test": "node --test tests/",
+    "smoke": "node scripts/smoke.js",
+    "build:cloudstream": "cd cloudstream && ./gradlew StreamCoreProvider:make --no-daemon"
+  }
+}

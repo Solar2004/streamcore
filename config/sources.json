@@ -1,0 +1,22 @@
+{
+  "cuevanas3": {
+    "baseUrl": "https://cuevanas3.pro",
+    "label": "Cuevana 3",
+    "content": ["movie", "series", "anime"]
+  },
+  "pelisflix1": {
+    "baseUrl": "https://pelisflix1.run",
+    "label": "PelisFlix",
+    "content": ["movie", "series"]
+  },
+  "cinehax": {
+    "baseUrl": "https://cinehax.com",
+    "label": "CineHax",
+    "content": ["movie", "series"]
+  },
+  "animeonline": {
+    "baseUrl": "https://ww3.animeonline.ninja",
+    "label": "AnimeOnline",
+    "content": ["anime"]
+  }
+}
