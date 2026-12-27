@@ -503,11 +503,11 @@ export async function probeStream(http, stream) {
       if (child.status >= 400) {
         // Cloudflare WAF blocks datacenter IPs on some edges (player.zilla-networks.com/segs
         // answers 403 "Attention Required"). The device may pass from its own IP, so keep the
-        // manifest-verified stream as a soft pass; a plain nginx 403 still fails.
+        // manifest-verified stream as a soft pass; a plain nginx 403 (no cf-ray) still fails.
         const server = String(child.headers?.get?.('server') || '');
         const cfRay = child.headers?.get?.('cf-ray') || '';
-        const cfBlock = /cloudflare/i.test(server) && /cloudflare|attention required|just a moment/i.test(child.text.slice(0, 600));
-        if (child.status === 403 && cfRay && cfBlock) return true;
+        const cfEdge = Boolean(cfRay) || /cloudflare/i.test(server);
+        if (child.status === 403 && cfEdge) return true;
         return false;
       }
       if (!child.text.trimStart().startsWith('#EXTM3U')) return true;
