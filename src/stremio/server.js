@@ -163,6 +163,22 @@ export function createAddonServer({ core, config, env = process.env }) {
         sendJson(res, 200, { ok: true, sources: core.listSources() });
         return;
       }
+      if (pathname === '/api/ext/diag') {
+        const target = String(url.searchParams.get('url') || '');
+        if (!/^https?:\/\//i.test(target)) { sendJson(res, 400, { ok: false, error: 'bad url' }); return; }
+        const http = core.adapters.values().next().value.http;
+        try {
+          const r = await http.request(target, { timeoutMs: 20000, retries: 0 });
+          sendJson(res, 200, {
+            ok: true, status: r.status, final: r.url,
+            server: r.headers.get('server'), cfray: r.headers.get('cf-ray'),
+            ct: r.headers.get('content-type'), len: r.text.length, head: r.text.slice(0, 300),
+          });
+        } catch (e) {
+          sendJson(res, 200, { ok: false, code: e.code, message: e.message, status: e.details?.status, detail: e.details?.detail });
+        }
+        return;
+      }
 
       // ---------- Stremio protocol ----------
       const catalogM = /^\/catalog\/(movie|series)\/([^/]+?)(?:\/(.+?))?\.json$/.exec(url.pathname);
