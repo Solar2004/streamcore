@@ -441,7 +441,9 @@ therefore from both surfaces).
   or captcha solver. A datacenter-hosted server cannot reuse a cookie minted from the user's home browser.
 - **Probe is end-to-end now:** `probeStream` validates HLS beyond the manifest — variant playlist plus first
   segment with the stream's own headers (UA/Origin/Referer/X-XVS-Playback). This is what catches header-only
-  failures before they reach the device.
+  failures before they reach the device. Soft pass: if the segment is 403 from a Cloudflare WAF page
+  (`player.zilla-networks.com/segs` blocks datacenter IPs; `server: cloudflare` + `cf-ray`), the
+  manifest-verified stream is kept because the device may pass; a plain nginx 403 still fails.
 - **Embed coverage:** free hosts are handled by heuristics (Nuupload, UnLimPlay, Vimeos/VideoApp, AnimeOnline
   darkanimes MultiServer XOR decode, generic direct media + bounded packer + one nested iframe). AnimeOnline
   exposes ~14–19 servers per episode across many free hosts; the adapter sorts direct playlists

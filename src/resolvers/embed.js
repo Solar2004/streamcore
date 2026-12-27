@@ -498,9 +498,18 @@ export async function probeStream(http, stream) {
       let next;
       try { next = new URL(uri, base).toString(); } catch { return true; }
       const child = await http.request(next, {
-        headers, timeoutMs: 15000, retries: 1, maxBytes: 8 * 1024 * 1024,
+        headers, timeoutMs: 15000, retries: 1, maxBytes: 8 * 1024 * 1024, allowStatus: [403, 404, 410],
       });
-      if (child.status < 200 || child.status >= 400) return false;
+      if (child.status >= 400) {
+        // Cloudflare WAF blocks datacenter IPs on some edges (player.zilla-networks.com/segs
+        // answers 403 "Attention Required"). The device may pass from its own IP, so keep the
+        // manifest-verified stream as a soft pass; a plain nginx 403 still fails.
+        const server = String(child.headers?.get?.('server') || '');
+        const cfRay = child.headers?.get?.('cf-ray') || '';
+        const cfBlock = /cloudflare/i.test(server) && /cloudflare|attention required|just a moment/i.test(child.text.slice(0, 600));
+        if (child.status === 403 && cfRay && cfBlock) return true;
+        return false;
+      }
       if (!child.text.trimStart().startsWith('#EXTM3U')) return true;
       base = child.url || next;
       body = child.text;
