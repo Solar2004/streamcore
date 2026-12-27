@@ -409,6 +409,12 @@ therefore from both surfaces).
   `ww3` as `baseUrl` and lists `fallbacks: ["https://veranime.ninja"]`; the adapter picks the first reachable
   base once per process and caches it. If the old domain returns or another mirror appears, update config only.
   All five sources now pass the live smoke; `veranime.ninja` is the configured primary base.
+- **CineHax: UnLimPlay WAF blocks `/f/embed/*` from datacenter IPs (Render):** Cloudflare answers
+  "Attention Required!" (403) for `unlimplay.com/f/embed/...` when the request comes from a hosting ASN,
+  while the origin routes `%2f` the same way. `resolveHostEmbed` rewrites the path to
+  `/f%2fembed/...` before fetching, so the embed page with its `finalizePlayer` mirror list is reachable
+  from Render again (verified live). Vimeos is tried before the flapping `MasterX/mmv.php` mirrors so
+  CloudStream gets a verified stream in a few seconds instead of waiting on dead masters.
 - **AnimeOnline: darkanimes CF challenge from datacenter IPs:** the AnimeOnline site and its ajax work
   from Render, but `darkanimes.com/<episode>/` (where the `#msp-data` server list lives) answers a Cloudflare
   challenge to datacenter IPs. When the direct fetch yields nothing, the adapter fetches the same page

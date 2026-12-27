@@ -279,32 +279,25 @@ async function resolveUnlimplay(http, html, pageUrl) {
   const masters = candidates.filter((c) => unlimplayRank(c) === 0);
   const vimeos = candidates.filter((c) => unlimplayRank(c) === 1);
   const rest = candidates.filter((c) => unlimplayRank(c) > 1);
-  const out = [];
   const started = Date.now();
   const deadlineMs = 24000;
 
-  // 1) One MasterX/mmv mirror first (fast when healthy, 5 s cap when not).
-  if (masters.length) {
-    const got = await resolveUnlimplayCandidate(http, masters[0], 5000);
-    if (got.length) out.push(...got);
-  }
-  // 2) The Vimeos mirror as the reliable backup (same player family as Cuevana).
-  if (vimeos.length && Date.now() - started < deadlineMs) {
+  // 1) Vimeos mirror first: same player family as Cuevana (credential + segment probe)
+  //    and stable while MasterX/mmv links flap. First verified result wins.
+  if (vimeos.length) {
     const got = await resolveUnlimplayCandidate(http, vimeos[0]);
-    if (got.length) out.push(...got);
+    if (got.length) return got;
   }
-  // 3) Nothing verified yet: walk the remaining masters and hosts with a small budget.
-  if (out.length === 0) {
-    const fallbacks = [...masters.slice(1, 3), ...rest];
-    let attempts = 0;
-    for (const c of fallbacks) {
-      if (attempts >= 4 || Date.now() - started > deadlineMs) break;
-      attempts += 1;
-      const got = await resolveUnlimplayCandidate(http, c, 5000);
-      if (got.length) { out.push(...got); break; }
-    }
+  // 2) Then MasterX/mmv mirrors, then the remaining hosts, with a small budget.
+  const fallbacks = [...masters.slice(0, 3), ...rest];
+  let attempts = 0;
+  for (const c of fallbacks) {
+    if (attempts >= 4 || Date.now() - started > deadlineMs) break;
+    attempts += 1;
+    const got = await resolveUnlimplayCandidate(http, c, 5000);
+    if (got.length) return got;
   }
-  return out;
+  return [];
 }
 
 /**
