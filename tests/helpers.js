@@ -64,7 +64,7 @@ export function makeFixtureFetch(extraRoutes = []) {
     { match: (u) => /cinehax\.com\/serie\/1396\/?$/.test(u), body: () => fixture('cinehax_series.html'), headers: { 'content-type': 'text/html' } },
     { match: (u) => /cinehax\.com\/pelicula\/603\/?$/.test(u), body: () => fixture('cinehax_detail.html'), headers: { 'content-type': 'text/html' } },
     { match: (u) => /cinehax\.com\/(?:peliculas|series)\/?$/.test(u), body: () => fixture('cinehax_home.html'), headers: { 'content-type': 'text/html' } },
-    { match: (u) => /unlimplay\.com\/f\/embed\//.test(u), body: () => fixture('unlimplay_embed.html'), headers: { 'content-type': 'text/html' } },
+    { match: (u) => /unlimplay\.com\/f(?:\/|%2f)embed\//i.test(u), body: () => fixture('unlimplay_embed.html'), headers: { 'content-type': 'text/html' } },
     { match: (u) => /unlimplay\.com\/mmv\.php\//.test(u), body: () => M3U8, finalUrl: 'https://stream.andromedans.live/test/master.m3u8', headers: M3U8_HEADERS },
     // --- animeonline (ww3 dead -> fallback veranime.ninja) ---
     { match: (u) => /veranime\.ninja\/wp-json\/?$/.test(u), body: () => fixture('anime_wpjson.json'), headers: { 'content-type': 'application/json' } },

@@ -388,6 +388,13 @@ export async function resolveHostEmbed(http, pageUrl, opts = {}) {
   try { url = new URL(pageUrl).toString(); } catch { return []; }
   const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
 
+  // UnLimPlay's Cloudflare WAF blocks /f/embed/* for datacenter IPs ("Attention Required"
+  // 403 on Render) while the origin routes %2f exactly the same. Percent-encode the slash
+  // so the embed page (with its finalizePlayer mirror list) is reachable from any host.
+  if (host === 'unlimplay.com') {
+    url = url.replace(/^((?:https?:)?\/\/[^/]+\/)f\/embed\//i, '$1f%2fembed/');
+  }
+
   if (MEDIA_EXT.test(url)) {
     return [{ url, container: /\.m3u8(?:$|[?#])/i.test(url) ? 'hls' : 'mp4', quality: opts.quality || '', label: opts.label || host }];
   }
