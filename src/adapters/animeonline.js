@@ -310,30 +310,48 @@ export class AnimeonlineAdapter extends BaseAdapter {
 
   /**
    * darkanimes.com sits behind a Cloudflare challenge for datacenter IPs (Render
-   * gets "Just a moment..." while residential hosts get 200). Fall back to the
-   * r.jina.ai reader in raw-HTML mode, which fetches from an IP Cloudflare lets
-   * through and returns the page with #msp-data intact. Cached briefly because
-   * the reader is rate-limited.
+   * gets "Just a moment..." while residential hosts get 200). Fall back to a
+   * proxy that fetches from an IP Cloudflare lets through and returns the raw
+   * page with #msp-data intact:
+   *   1) translate.goog (Google Translate proxy) — works from Render
+   *   2) r.jina.ai reader in HTML mode (401s from some datacenter ranges)
+   * Cached briefly so repeated episode opens don't hammer the proxies.
    */
   async expandViaReader(embedUrl) {
     const cached = this._readerCache.get(embedUrl);
     if (cached && Date.now() - cached.at < 10 * 60_000) return cached.sources;
+    const candidates = [];
     try {
-      const res = await this.http.request(`https://r.jina.ai/${embedUrl}`, {
-        headers: { 'X-Return-Format': 'html', Accept: 'text/html,text/plain,*/*' },
-        timeoutMs: 25000,
-        retries: 0,
-        maxBytes: 4 * 1024 * 1024,
-      });
-      if (res.status === 200 && /msp-data/.test(res.text)) {
-        const sources = this.expandDarkanimes(res.text, embedUrl);
-        if (sources.length) {
-          if (this._readerCache.size > 50) this._readerCache.clear();
-          this._readerCache.set(embedUrl, { at: Date.now(), sources });
-          return sources;
+      const u = new URL(embedUrl);
+      const host = `${u.hostname.replace(/^www\./, '').replace(/\./g, '-')}.translate.goog`;
+      const proxy = new URL(`${u.protocol}//${host}${u.pathname}${u.search}`);
+      proxy.searchParams.set('_x_tr_sl', 'auto');
+      proxy.searchParams.set('_x_tr_tl', 'es');
+      proxy.searchParams.set('_x_tr_hl', 'es');
+      candidates.push({ url: proxy.toString(), headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } });
+    } catch { /* malformed embed url */ }
+    candidates.push({
+      url: `https://r.jina.ai/${embedUrl}`,
+      headers: { 'X-Return-Format': 'html', Accept: 'text/html,text/plain,*/*' },
+    });
+    for (const c of candidates) {
+      try {
+        const res = await this.http.request(c.url, {
+          headers: c.headers,
+          timeoutMs: 25000,
+          retries: 0,
+          maxBytes: 4 * 1024 * 1024,
+        });
+        if (res.status === 200 && /msp-data/.test(res.text)) {
+          const sources = this.expandDarkanimes(res.text, embedUrl);
+          if (sources.length) {
+            if (this._readerCache.size > 50) this._readerCache.clear();
+            this._readerCache.set(embedUrl, { at: Date.now(), sources });
+            return sources;
+          }
         }
-      }
-    } catch { /* reader unreachable; caller falls back to the raw embed */ }
+      } catch { /* try next reader */ }
+    }
     return [];
   }
 
