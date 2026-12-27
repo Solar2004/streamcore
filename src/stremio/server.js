@@ -166,6 +166,50 @@ export function createAddonServer({ core, config, env = process.env }) {
       if (pathname === '/api/ext/diag') {
         const target = String(url.searchParams.get('url') || '');
         if (!/^https?:\/\//i.test(target)) { sendJson(res, 400, { ok: false, error: 'bad url' }); return; }
+        const mode = String(url.searchParams.get('mode') || 'fetch');
+        if (mode === 'http2') {
+          try {
+            const h2 = await import('node:http2');
+            const u = new URL(target);
+            const client = h2.connect(u.origin);
+            const out = await new Promise((resolve, reject) => {
+              const req = client.request({
+                ':method': 'GET',
+                ':path': u.pathname + u.search,
+                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+                'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+                'accept-language': 'es-ES,es;q=0.9,en;q=0.8',
+                'sec-ch-ua': '"Chromium";v="126", "Not.A/Brand";v="24"',
+                'sec-ch-ua-mobile': '?0',
+                'sec-ch-ua-platform': '"Windows"',
+                'sec-fetch-dest': 'iframe',
+                'sec-fetch-mode': 'navigate',
+                'sec-fetch-site': 'cross-site',
+                'upgrade-insecure-requests': '1',
+                'referer': 'https://cinehax.com/',
+              });
+              let status = 0; const chunks = []; let total = 0;
+              req.on('response', (h) => { status = h[':status']; });
+              req.on('data', (c) => { total += c.length; if (chunks.length < 4) chunks.push(c); });
+              req.on('end', () => { client.close(); resolve({ status, len: total, head: Buffer.concat(chunks).toString('utf8').slice(0, 160) }); });
+              req.on('error', (e) => { client.close(); reject(e); });
+              req.setTimeout(20000, () => { req.destroy(new Error('timeout')); });
+              req.end();
+            });
+            sendJson(res, 200, { ok: true, mode, ...out });
+          } catch (e) { sendJson(res, 200, { ok: false, mode, error: String(e && e.message || e) }); }
+          return;
+        }
+        if (mode === 'curl') {
+          try {
+            const { execFile } = await import('node:child_process');
+            const out = await new Promise((resolve) => {
+              execFile('curl', ['-sS', '-L', '--http2', '--max-time', '20', '-A', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', '-H', 'accept-language: es-ES,es;q=0.9', '-o', '/dev/null', '-w', '%{http_code} %{size_download}', target], { timeout: 25000 }, (err, stdout, stderr) => resolve({ err: err ? String(err.message) : null, stdout: String(stdout).trim(), stderr: String(stderr).slice(0, 120) }));
+            });
+            sendJson(res, 200, { ok: true, mode, ...out });
+          } catch (e) { sendJson(res, 200, { ok: false, mode, error: String(e && e.message || e) }); }
+          return;
+        }
         const http = core.adapters.values().next().value.http;
         try {
           const r = await http.request(target, { timeoutMs: 20000, retries: 0 });
