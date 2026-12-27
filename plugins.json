@@ -1,0 +1,24 @@
+[
+    {
+        "iconUrl": "https://raw.githubusercontent.com/recloudstream/cloudstream/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+        "fileHash": "sha256-b88e496d34d5d3728dc660661c6c94b3e87a1fa878b2bcfc3a66b7894caec076",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Solar2004/streamcore",
+        "fileSize": 20406,
+        "status": 1,
+        "language": "es",
+        "authors": [
+            "killywilly"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 22,
+        "internalName": "StreamCoreProvider",
+        "description": "StreamCore ES bridge: Cuevana 3, PelisFlix, CineHax, AnimeOnline and LaMovie through one core.",
+        "url": "https://raw.githubusercontent.com/Solar2004/streamcore/builds/StreamCoreProvider.cs3",
+        "name": "StreamCoreProvider"
+    }
+]

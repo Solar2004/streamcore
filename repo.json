@@ -1,0 +1,8 @@
+{
+  "name": "StreamCore ES",
+  "description": "StreamCore — Cuevana 3, PelisFlix, CineHax, AnimeOnline, LaMovie through one core",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/Solar2004/streamcore/builds/plugins.json"
+  ]
+}
