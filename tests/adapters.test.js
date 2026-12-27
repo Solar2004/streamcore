@@ -185,11 +185,11 @@ test('animeonline: darkanimes Cloudflare challenge falls back to reader HTML', a
   const cfPage = '<html><title>Just a moment...</title><script src="/cdn-cgi/challenge-platform/x.js"></script></html>';
   const fetchImpl = async (url, init = {}) => {
     const s = String(url);
-    if (/darkanimes\.com/.test(s)) {
-      return { url: s, status: 403, ok: false, headers: new Headers({ 'content-type': 'text/html' }), text: async () => cfPage };
-    }
     if (s.startsWith('https://r.jina.ai/')) {
       return { url: s, status: 200, ok: true, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => fixture('anime_darkanimes.html') };
+    }
+    if (/darkanimes\.com/.test(s)) {
+      return { url: s, status: 403, ok: false, headers: new Headers({ 'content-type': 'text/html' }), text: async () => cfPage };
     }
     return fixtureFetch(url, init);
   };
