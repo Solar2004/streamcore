@@ -1,10 +1,10 @@
 # StreamCore — one scraper core, two consumer surfaces
 
 CloudStream provider extension (Kotlin `MainAPI`) + Stremio add-on (HTTP protocol), backed by a single
-scraping core for four Spanish-language sources.
+scraping core for five Spanish-language sources.
 
 ```
-cuevanas3        pelisflix1        cinehax        animeonline (ww3 dead → veranime.ninja fallback)
+cuevanas3   pelisflix1   cinehax   animeonline (veranime.ninja)   lamovie
     │                │                │                  │
     └────────────────┴──── src/adapters/* ─────────────┘
                               │  one interface:
@@ -50,9 +50,9 @@ Repo: **https://github.com/Solar2004/streamcore**
 no está afiliado a los sitios de terceros y solo contiene código/configuración; el uso es responsabilidad de
 quien lo ejecuta.
 
-Status at a glance: **4 of 4 sources live**. `ww3.animeonline.ninja` still returns authoritative NXDOMAIN, but
-the same AnimeOnline Ninja site is live under its successor domain **`veranime.ninja`** (“Anime Ninja o
-AnimeOnline.ninja”); the adapter lists it as `fallbacks` in config and auto-selects the first reachable base.
+Status at a glance: **5 of 5 sources live**. `ww3/ww4.animeonline.ninja` are NXDOMAIN; the AnimeOnline Ninja
+site runs under its successor domain **`veranime.ninja`**, now the primary `baseUrl`, with the old `ww*` hosts
+kept as `fallbacks`.
 GitHub Actions builds the CloudStream repo + `.cs3` into a `builds` branch; the Stremio core needs a Node host
 (raw GitHub cannot execute it — see [GitHub deployment](#github--raw-links-and-hosting)).
 See [Validation](#tests--validation) and [Known limitations](#known-limitations).
@@ -191,11 +191,12 @@ Stream object shape:
 
 | Class | Source ID | Catalog tabs | Notes |
 |---|---|---|---|
-| `StreamCorePlugin : Plugin` (`@CloudstreamPlugin`) | — | — | registers the four `MainAPI` providers |
+| `StreamCorePlugin : Plugin` (`@CloudstreamPlugin`) | — | — | registers the five `MainAPI` providers |
 | `Cuevana3Provider` | `cuevanas3` | Películas, Series, Anime | |
 | `PelisFlixProvider` | `pelisflix1` | Películas, Series | |
 | `CineHaxProvider` | `cinehax` | Películas, Series | |
-| `AnimeOnlineProvider` | `animeonline` | Anime | ww3 primary dead; adapter resolves `veranime.ninja` fallback |
+| `AnimeOnlineProvider` | `animeonline` | Anime | base `veranime.ninja` (ww3/ww4 are NXDOMAIN, kept as fallbacks) |
+| `LaMovieProvider` | `lamovie` | Películas, Series, Anime | same `/wp-api/v1` contract as Cueva 3; playback is direct Vimeos/VideoApp embeds |
 
 **MainAPI wiring:** `getMainPage` → `/api/ext/catalog`, `search`/`quickSearch` → `/api/ext/search`,
 `load` → `/api/ext/detail` (+ `/api/ext/episodes` for series), `loadLinks` → `/api/ext/streams?probe=1`.
@@ -364,8 +365,8 @@ challenging.
 
 ```bash
 cd /home/user/streamcore
-npm test                 # 20 tests, node:test, recorded fixtures only (no network)
-npm run smoke            # live smoke, strict exit code (4/4 currently passing)
+npm test                 # 22 tests, node:test, recorded fixtures only (no network)
+npm run smoke            # live smoke, strict exit code (5/5 currently passing)
 SMOKE_REPORT=docs/smoke-report.json npm run smoke
 ```
 
@@ -373,22 +374,24 @@ Recorded fixtures (`tests/fixtures/`, 34 files, 4.1 MB total): Cuevana API JSON
 (search/detail/series/episodes/player), Cuevana player + VideoApp + Vimeos challenge/player HTML, PelisFlix
 search/movie/series/season 1+4/episode + Nuupload HTML, CineHax search/detail/series/season 1–5/episode HTML,
 UnLimPlay embed HTML, AnimeOnline/VerAnime search/listing/detail/episode + WP JSON + darkanimes MultiServer
-HTML + dooplay AJAX JSON. Tests cover adapter contract for all four sources, resolver unit tests (Nuupload,
-UnLimPlay, Vimeos, packer, HTTP retry/size cap/Cloudflare, parent-domain cookies), unparseable-page→empty,
+HTML + dooplay AJAX JSON. Tests cover adapter contract for the four fixture sources, resolver unit tests
+(Nuupload, UnLimPlay mirror list, Vimeos XVSPlaybackGuard grant, packer, HTTP retry/size cap/Cloudflare,
+parent-domain cookies), unparseable-page→empty,
 partial failure, unified ID ownership, and end-to-end Stremio/bridge endpoint shapes + error hygiene.
 
-**Offline suite:** 20/20 pass (`node --test tests/`).
+**Offline suite:** 22/22 pass (`node --test tests/`).
 
 **Live smoke result — 2026-12-27** (`docs/smoke-report.json`, `docs/smoke-last.log`):
 
 | Source | Search | Detail | Episodes | Resolved + HTTP-reachable | Result |
 |---|---|---|---|---|---|
-| `cuevanas3` | 4 results | ok | 16 (The Lowdown S1+S2) | movie: s11.vimeos.net HLS probe 200; episode 1: `vimeos.zip` HLS 200 with `X-XVS-Playback` header (`s14.vimeos.net` edge had an expired cert on an earlier run) | **PASS** |
-| `pelisflix1` | 19 | ok | 13 (Tokyo Revengers) | movie: 1 probed HLS; episode 1x3: 1 probed HLS (sj3.ibra.lat) | **PASS** |
-| `cinehax` | 19 | ok | 62 (Breaking Bad) | movie: stream.andromedans.live HLS 200; episode 1x1: api-encrypted.moviemaster.lat 200 | **PASS** |
-| `animeonline` | 5 (naruto) | ok (Boruto) | 293 (Boruto) | episode 1: `player.zilla-networks.com/m3u8/...` HLS probe 200. `ww3` primary NXDOMAIN → adapter auto-selected `veranime.ninja` fallback | **PASS** |
+| `cuevanas3` | 4 results | ok | 16 (The Lowdown S1+S2) | movie + episode: Vimeos HLS 200 with `X-XVS-Playback` header (Vimeos now serves `XVSPlaybackGuard.create({credential,url})`) | **PASS** |
+| `pelisflix1` | 19 | ok | 13 (Tokyo Revengers) | movie: 1 probed HLS; episode 1x3: 1 probed HLS (sj3.ibra.lat). Resolved stream headers include browser `User-Agent` (ibra.lat 403s ExoPlayer's default UA) | **PASS** |
+| `cinehax` | 19 | ok | 62 (Breaking Bad) | movie: Vimeos mirror HLS 200 (MasterX was 502/timeout); episode: MasterX + Vimeos mirror, both probed | **PASS** |
+| `animeonline` | 5 (naruto) | ok (Boruto) | 293 (Boruto) | episode 1: `player.zilla-networks.com/m3u8/...` HLS probe 200. Base `veranime.ninja` | **PASS** |
+| `lamovie` | 4 | ok | 16 (The Lowdown) | movie + episode: Vimeos HLS 200 with `X-XVS-Playback` header | **PASS** |
 
-Full log: `docs/smoke-last.log`. Smoke process exited 0 — all four sources reachable from the core (and
+Full log: `docs/smoke-last.log`. Smoke process exited 0 — all five sources reachable from the core (and
 therefore from both surfaces).
 
 **CloudStream build:** `./gradlew StreamCoreProvider:make --no-daemon` → `BUILD SUCCESSFUL`, artifact
@@ -405,7 +408,18 @@ therefore from both surfaces).
   says “Anime Ninja o AnimeOnline.ninja”; WordPress 7.2 + Dooplay). `config/sources.json` keeps the requested
   `ww3` as `baseUrl` and lists `fallbacks: ["https://veranime.ninja"]`; the adapter picks the first reachable
   base once per process and caches it. If the old domain returns or another mirror appears, update config only.
-  All four sources now pass the live smoke through the fallback.
+  All five sources now pass the live smoke; `veranime.ninja` is the configured primary base.
+- **Vimeos playback credential (2026-12):** the player moved from `pgRuntimeGrant` to
+  `window.xvsPlayback = XVSPlaybackGuard.create({credential,url})` and every HLS request needs
+  `X-XVS-Playback: <credential>` (without it: 403). `resolveVimeos` reads both shapes and attaches the
+  header to the returned stream. Cuevana 3 and LaMovie streams depend on it.
+- **CineHax/UnLimPlay mirrors:** embed pages list ~10 hosts; `MasterX*/mmv.php` links intermittently
+  502/timeout. `resolveUnlimplay` now walks `MasterX → Vimeos → XSerie → rest` with a short budget and only
+  returns verified playlists (no dead fallback URLs). YouTube trailer iframes are filtered out.
+- **PelisFlix/ibra.lat UA + Referer:** `sj*.ibra.lat` serves 403 to ExoPlayer's default User-Agent (the
+  CloudStream toast shows `IO_BAD_HTTP_STATUS (2004)`); the Nuupload resolver attaches the browser
+  `User-Agent` header and the stream keeps the site `Referer`. Some CDN edges still return a 200
+  "File deleted by DMCA request" stub for specific files; `probe` filters those.
 - **Cuevana/Vimeos CDN edge certificates:** `s14.vimeos.net` presented an expired TLS certificate on
   2026-12-27, so the first two episodes of *The Lowdown* resolve a URL that fails TLS from this host. Other
   Vimeos edges (`s11`, `s13`) work. That is an upstream certificate issue, not something the core masks or
@@ -449,8 +463,9 @@ therefore from both surfaces).
 - “Streamio” in the ticket read as **Stremio**; CloudStream as the Kotlin `MainAPI` extension + Gradle build.
 - Base URLs live in config/env constants; parsers never embed a source domain. Domain rotation = one line.
 - `npm test` is fully offline (recorded fixtures). `npm run smoke` hits the live sources and writes the
-  report; all four currently pass via the `veranime.ninja` fallback for AnimeOnline.
-- AnimeOnline solution: primary stays as the ticket asked (`ww3.animeonline.ninja`), live successor
-  `veranime.ninja` sits in `fallbacks`; Dooplay AJAX + darkanimes MultiServer XOR decode + Zilla HLS directo.
+  report; all five currently pass.
+- AnimeOnline solution: `baseUrl` is the live successor `veranime.ninja`; `ww4`/`ww3.animeonline.ninja`
+  stay in `fallbacks`; Dooplay AJAX + darkanimes MultiServer XOR decode + Zilla HLS directo.
+- LaMovie added as a fifth provider (same `/wp-api/v1` contract as Cueva 3) and added to the smoke plan.
 - Built on this machine: JDK 17 + Android SDK 35 installed under `/home/user/android-sdk` (outside the repo).
 - Absolute olliE to killywilly. 6767.

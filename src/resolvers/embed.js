@@ -152,37 +152,194 @@ async function resolveNupload(http, html, pageUrl) {
   return [`${base}${base.includes('?') ? '&' : '?'}s=${encodeURIComponent(token)}`];
 }
 
-async function resolveUnlimplay(http, html, pageUrl) {
-  const unescaped = html.replace(/\\"/g, '"').replace(/\\\//g, '/');
-  const pairs = [];
-  const re = /"([^"]{1,48})"\s*:\s*"(https?:\/\/[^"]+)"/g;
-  let m;
-  while ((m = re.exec(unescaped))) {
-    const label = m[1];
-    let url = m[2].replace(/\\u0026/g, '&');
-    if (!/^https?:\/\//i.test(url)) continue;
-    if (!/unlimplay\.com|\.m3u8|streamwish|vidhide|voe\.sx|filemoon/i.test(url)) continue;
-    pairs.push({ label, url });
+/** Read the JSON object literal after `marker(` using a string-aware brace scan. */
+function readObjectAfter(source, marker, fromIndex = 0) {
+  let idx = source.indexOf(marker, fromIndex);
+  let start = -1;
+  while (idx !== -1) {
+    let s = idx + marker.length;
+    while (s < source.length && /\s/.test(source[s])) s++;
+    if (source[s] === '{') { start = s; break; }
+    idx = source.indexOf(marker, idx + marker.length);
   }
-  const master = pairs.find((p) => /^MasterX$/i.test(p.label))
-    || pairs.find((p) => /\/mmv\.php\//i.test(p.url))
-    || pairs.find((p) => /\.m3u8(?:$|\?)/i.test(p.url));
-  if (!master) return [];
-  try {
-    const res = await http.request(master.url, {
-      referer: 'https://unlimplay.com/',
-      headers: { Accept: '*/*' },
-      timeoutMs: 20000,
-    });
-    const finalUrl = res.url || master.url;
-    if (/\.m3u8(?:$|[?#])/i.test(finalUrl) || res.text.trimStart().startsWith('#EXTM3U')) {
-      return [{ url: finalUrl, container: 'hls', quality: 'auto', label: 'UnlimPlay Master' }];
+  if (start === -1) return null;
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  for (let i = start; i < source.length; i++) {
+    const ch = source[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+    } else if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return { text: source.slice(start, i + 1), end: i + 1 };
     }
-    const urls = extractMediaUrls(res.text, finalUrl);
-    return urls.slice(0, 2).map((u) => ({ url: u, container: /\.m3u8/i.test(u) ? 'hls' : 'mp4', quality: 'auto', label: 'UnlimPlay' }));
-  } catch {
-    return [{ url: master.url, container: 'hls', quality: 'auto', label: 'UnlimPlay Master' }];
   }
+  return null;
+}
+
+/** Pull every {server -> url} entry out of UnLimPlay's finalizePlayer()/__ulpRun() blobs. */
+export function parseUnlimplayCandidates(html) {
+  const source = String(html || '');
+  const out = [];
+  const seen = new Set();
+  const add = (lang, name, url) => {
+    if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
+    const clean = url.replace(/\\u0026/g, '&').replace(/&amp;/g, '&').replace(/\\\//g, '/');
+    if (seen.has(clean)) return;
+    seen.add(clean);
+    out.push({ lang, label: name, url: clean });
+  };
+  const ingest = (obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    for (const [lang, servers] of Object.entries(obj)) {
+      if (!servers || typeof servers !== 'object') continue;
+      for (const [name, url] of Object.entries(servers)) add(lang, name, url);
+    }
+  };
+
+  // Current page prints raw JSON inside finalizePlayer({...}); older variants wrap
+  // it in __ulpRun("hash", ["{...escaped...}"]).
+  let cursor = 0;
+  for (;;) {
+    const block = readObjectAfter(source, 'finalizePlayer(', cursor);
+    if (!block) break;
+    cursor = block.end;
+    try { ingest(JSON.parse(block.text)); } catch { /* skip malformed block */ }
+  }
+  if (out.length === 0) {
+    const m = /__ulpRun\(\s*"[^"]*"\s*,\s*(\[[\s\S]*?\])\s*\)/.exec(source);
+    if (m) {
+      try {
+        for (const raw of JSON.parse(m[1])) {
+          try { ingest(JSON.parse(raw)); } catch { /* skip */ }
+        }
+      } catch { /* skip */ }
+    }
+  }
+  return out;
+}
+
+function unlimplayRank(candidate) {
+  const name = String(candidate.label || '').toLowerCase();
+  if (/masterx/.test(name) || /\/mmv\.php\//i.test(candidate.url)) return 0;
+  if (/vimeos/.test(name) || /vimeos\.net\//i.test(candidate.url)) return 1;
+  if (/^x(?:movie|serie|series)/.test(name) || /\/mf\.php\?man=/i.test(candidate.url)) return 2;
+  return 3;
+}
+
+/**
+ * UnLimPlay embeds carry ~10 mirrors (MasterX/mmv.php, Vimeos, XSerie, Voe…).
+ * Any one of them can be 502 at any moment, so walk the ranked list until at
+ * least one (max two) verified playlist is found. Never return an unverified URL.
+ */
+async function resolveUnlimplayCandidate(http, c, timeoutMs = 6000) {
+  const label = c.lang ? `UnLimPlay · ${c.label}` : 'UnLimPlay';
+  if (/\/mmv\.php\//i.test(c.url) || /\.m3u8(?:$|[?#])/i.test(c.url)) {
+    try {
+      const res = await http.request(c.url, {
+        referer: 'https://unlimplay.com/',
+        headers: { Accept: '*/*' },
+        timeoutMs,
+        retries: 0,
+        maxBytes: 2 * 1024 * 1024,
+      });
+      const finalUrl = res.url || c.url;
+      if (/\.m3u8(?:$|[?#])/i.test(finalUrl) || res.text.trimStart().startsWith('#EXTM3U')) {
+        return [{ url: finalUrl, container: 'hls', quality: 'auto', label }];
+      }
+    } catch { /* mirror down */ }
+    return [];
+  }
+  try {
+    const nested = await resolveHostEmbed(http, c.url, {
+      referer: 'https://unlimplay.com/',
+      quality: 'auto',
+      label,
+      timeoutMs: 8000,
+      retries: 0,
+    });
+    const verified = [];
+    for (const s of nested.slice(0, 2)) {
+      const candidate = { ...s, label };
+      if (await probeStream(http, candidate)) verified.push(candidate);
+    }
+    return verified;
+  } catch {
+    return [];
+  }
+}
+
+async function resolveUnlimplay(http, html, pageUrl) {
+  const candidates = parseUnlimplayCandidates(html).sort((a, b) => unlimplayRank(a) - unlimplayRank(b));
+  const masters = candidates.filter((c) => unlimplayRank(c) === 0);
+  const vimeos = candidates.filter((c) => unlimplayRank(c) === 1);
+  const rest = candidates.filter((c) => unlimplayRank(c) > 1);
+  const out = [];
+  const started = Date.now();
+  const deadlineMs = 24000;
+
+  // 1) One MasterX/mmv mirror first (fast when healthy, 5 s cap when not).
+  if (masters.length) {
+    const got = await resolveUnlimplayCandidate(http, masters[0], 5000);
+    if (got.length) out.push(...got);
+  }
+  // 2) The Vimeos mirror as the reliable backup (same player family as Cuevana).
+  if (vimeos.length && Date.now() - started < deadlineMs) {
+    const got = await resolveUnlimplayCandidate(http, vimeos[0]);
+    if (got.length) out.push(...got);
+  }
+  // 3) Nothing verified yet: walk the remaining masters and hosts with a small budget.
+  if (out.length === 0) {
+    const fallbacks = [...masters.slice(1, 3), ...rest];
+    let attempts = 0;
+    for (const c of fallbacks) {
+      if (attempts >= 4 || Date.now() - started > deadlineMs) break;
+      attempts += 1;
+      const got = await resolveUnlimplayCandidate(http, c, 5000);
+      if (got.length) { out.push(...got); break; }
+    }
+  }
+  return out;
+}
+
+/**
+ * Vimeos/XVS grant. Two shapes exist:
+ *   2026-12+: window.xvsPlayback = XVSPlaybackGuard.create({"credential":"<64hex>","url":"https://…m3u8"});
+ *   legacy:   …"pgRuntimeGrant":{"credential":"<64hex>","url":"https://…m3u8"}…
+ * Every HLS playlist/segment request needs `X-XVS-Playback: <credential>` or 403.
+ */
+export function parseVimeosGrant(doc) {
+  const source = String(doc || '');
+  const guard = /XVSPlaybackGuard\.create\(\s*(\{[\s\S]*?\})\s*\)/.exec(source);
+  if (guard) {
+    try {
+      const g = JSON.parse(guard[1]);
+      if (
+        g && typeof g.credential === 'string' && /^[0-9a-f]{64}$/i.test(g.credential)
+        && typeof g.url === 'string' && /^https?:\/\//i.test(g.url)
+      ) {
+        return { credential: g.credential, url: g.url.replace(/\\u0026/g, '&').replace(/&amp;/g, '&') };
+      }
+    } catch { /* fall through to legacy shape */ }
+  }
+  const legacy = /"pgRuntimeGrant"\s*:\s*\{([^}]+)\}/.exec(source);
+  if (legacy) {
+    const block = legacy[1];
+    const cm = /"credential"\s*:\s*"([0-9a-f]{64})"/i.exec(block);
+    const um = /"url"\s*:\s*"([^"]+\.m3u8[^"]*)"/i.exec(block);
+    if (cm || um) {
+      return {
+        credential: cm ? cm[1] : '',
+        url: um ? um[1].replace(/\\\//g, '/').replace(/&amp;/g, '&') : '',
+      };
+    }
+  }
+  return { credential: '', url: '' };
 }
 
 async function resolveVimeos(http, pageUrl, html, referer) {
@@ -197,23 +354,13 @@ async function resolveVimeos(http, pageUrl, html, referer) {
       return [];
     }
   }
-  // Vimeos/XVS requires the playback credential header on every HLS request.
-  const grantMatch = /"pgRuntimeGrant"\s*:\s*\{([^}]+)\}/.exec(doc);
-  let credential = '';
-  let grantUrl = '';
-  if (grantMatch) {
-    const block = grantMatch[1];
-    const cm = /"credential"\s*:\s*"([0-9a-f]{64})"/i.exec(block);
-    const um = /"url"\s*:\s*"([^"]+\.m3u8[^"]*)"/i.exec(block);
-    if (cm) credential = cm[1];
-    if (um) grantUrl = um[1].replace(/\\\//g, '/').replace(/&amp;/g, '&');
-  }
-  let urls = grantUrl ? [grantUrl] : extractMediaUrls(doc, currentUrl);
+  const grant = parseVimeosGrant(doc);
+  let urls = grant.url ? [grant.url] : extractMediaUrls(doc, currentUrl);
   if (urls.length === 0) {
     const unpacked = unpackPacker(doc);
     if (unpacked) urls = extractMediaUrls(unpacked, currentUrl);
   }
-  const headers = credential ? { 'X-XVS-Playback': credential } : {};
+  const headers = grant.credential ? { 'X-XVS-Playback': grant.credential } : {};
   return urls.slice(0, 3).map((u) => ({
     url: u,
     container: /\.m3u8(?:$|[?#])/i.test(u) ? 'hls' : 'mp4',
@@ -245,10 +392,12 @@ export async function resolveHostEmbed(http, pageUrl, opts = {}) {
     return [{ url, container: /\.m3u8(?:$|[?#])/i.test(url) ? 'hls' : 'mp4', quality: opts.quality || '', label: opts.label || host }];
   }
 
+  const timeoutMs = opts.timeoutMs ?? 20000;
   const res = await http.request(url, {
     referer: referer || undefined,
     headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' },
-    timeoutMs: 20000,
+    timeoutMs,
+    retries: opts.retries,
     maxBytes: 4 * 1024 * 1024,
   });
   const html = res.text;
@@ -262,7 +411,12 @@ export async function resolveHostEmbed(http, pageUrl, opts = {}) {
 
   if (/(^|\.)nupload\.(my|me)$/.test(host)) {
     const urls = await resolveNupload(http, html, finalUrl);
-    return urls.map((u) => ({ url: u, container: 'hls', quality: opts.quality || 'HD', label: opts.label || 'Nuupload' }));
+    // ibra.lat's edge answers 403 to segment requests that lack the browser UA
+    // or the site Referer; the player needs both in the stream headers.
+    return urls.map((u) => ({
+      url: u, container: 'hls', quality: opts.quality || 'HD', label: opts.label || 'Nuupload',
+      headers: { 'User-Agent': http.userAgent },
+    }));
   }
   if (host === 'unlimplay.com') {
     return resolveUnlimplay(http, html, finalUrl);
@@ -294,7 +448,10 @@ export async function resolveHostEmbed(http, pageUrl, opts = {}) {
     let next;
     try { next = new URL(iframe, finalUrl).toString(); } catch { next = ''; }
     if (next && next !== finalUrl) {
-      const nested = await resolveHostEmbed(http, next, { referer: finalUrl, depth: depth + 1, quality: opts.quality, label: opts.label });
+      const nested = await resolveHostEmbed(http, next, {
+        referer: finalUrl, depth: depth + 1, quality: opts.quality, label: opts.label,
+        timeoutMs: opts.timeoutMs, retries: opts.retries,
+      });
       if (nested.length) return nested;
     }
   }

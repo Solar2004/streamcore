@@ -2,10 +2,10 @@
 == cuevanas3 ==
 [ok] cuevanas3 search "matrix" -> 4
 [ok] cuevanas3 movie detail cuevanas3:movies:matrix-resurrecciones-2021 -> Matrix resurrecciones (2021)
-[ok] cuevanas3 movie stream -> 1 probed, https://s11.vimeos.net/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…
+[ok] cuevanas3 movie stream -> 2 probed, https://s11.vimeos.net/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…
 [ok] cuevanas3 series detail cuevanas3:tvshows:the-lowdown-2025 -> The Lowdown (2025)
 [ok] cuevanas3 episodes -> 16
-[ok] cuevanas3 episode cuevanas3:episode:34132:the-lowdown-temporada-1-episodio-1 -> 1 probed stream(s) https://vimeos.zip/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…
+[ok] cuevanas3 episode cuevanas3:episode:34132:the-lowdown-temporada-1-episodio-1 -> 2 probed stream(s) https://s14.vimeos.net/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…
 [ok] cuevanas3 -> ok
 
 == pelisflix1 ==
@@ -20,10 +20,10 @@
 == cinehax ==
 [ok] cinehax search "matrix" -> 19
 [ok] cinehax movie detail cinehax:movie:603 -> Matrix
-[ok] cinehax movie stream -> 1 probed, https://stream.andromedans.live/2333f5ac103520afbe42464bb5240778/f74584ad501ed2c21de0ae03d8c9b543:20
+[ok] cinehax movie stream -> 1 probed, https://p2.vimeos.zip/hls2/pg/03/00000/weekvmysb61d_,n,h,.urlset/master.m3u8?…
 [ok] cinehax series detail cinehax:series:1396 -> Breaking Bad
 [ok] cinehax episodes -> 62
-[ok] cinehax episode cinehax:episode:1396:1:1 -> 1 probed stream(s) https://api-encrypted.moviemaster.lat/s/fRaaJfxjcAnRAybZFimVwS0HXTqgToqCBUPUHOQIXqGWpuVHxckpbpT7iCfN
+[ok] cinehax episode cinehax:episode:1396:1:1 -> 2 probed stream(s) https://api-encrypted.moviemaster.lat/s/WelIj60b4Xz7TitE6WBS90sBTeumomXdR_hs3db-X5_6Et3nTVHFTQy2ZozK
 [ok] cinehax -> ok
 
 == animeonline ==
@@ -33,9 +33,19 @@
 [ok] animeonline episode animeonline:episode:boruto-naruto-next-generations-episodio-1 -> 1 probed stream(s) https://player.zilla-networks.com/m3u8/a53cc9fe70a3c9623da2b275424d1fdf
 [ok] animeonline -> ok
 
+== lamovie ==
+[ok] lamovie search "matrix" -> 4
+[ok] lamovie movie detail lamovie:movies:matrix-resurrecciones-2021 -> Matrix resurrecciones (2021)
+[ok] lamovie movie stream -> 2 probed, https://p6.vimeos.zip/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…
+[ok] lamovie series detail lamovie:tvshows:the-lowdown-2025 -> The Lowdown (2025)
+[ok] lamovie episodes -> 16
+[ok] lamovie episode lamovie:episode:49498:the-lowdown-temporada-1-episodio-1 -> 2 probed stream(s) https://p3.vimeos.zip/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…
+[ok] lamovie -> ok
+
 == summary ==
 PASS cuevanas3
 PASS pelisflix1
 PASS cinehax
 PASS animeonline
+PASS lamovie
 skipped: none

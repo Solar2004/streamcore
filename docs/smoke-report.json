@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-27T16:12:55.593Z",
+  "startedAt": "2026-12-27T21:39:48.068Z",
   "sources": {
     "cuevanas3": {
       "status": "ok",
@@ -11,7 +11,7 @@
         "id": "cuevanas3:movies:matrix-resurrecciones-2021",
         "title": "Matrix resurrecciones (2021)",
         "sources": 2,
-        "probedStreams": 1,
+        "probedStreams": 2,
         "stream": "https://s11.vimeos.net/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…",
         "query": "matrix"
       },
@@ -19,10 +19,10 @@
         "id": "cuevanas3:tvshows:the-lowdown-2025",
         "title": "The Lowdown (2025)",
         "episodes": 16,
-        "probedStreams": 1,
+        "probedStreams": 2,
         "triedEpisodes": 1,
         "episodeId": "cuevanas3:episode:34132:the-lowdown-temporada-1-episodio-1",
-        "stream": "https://vimeos.zip/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…",
+        "stream": "https://s14.vimeos.net/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…",
         "query": "the lowdown"
       }
     },
@@ -62,17 +62,17 @@
         "title": "Matrix",
         "sources": 1,
         "probedStreams": 1,
-        "stream": "https://stream.andromedans.live/2333f5ac103520afbe42464bb5240778/f74584ad501ed2c21de0ae03d8c9b543:2026122718/master.m3u8",
+        "stream": "https://p2.vimeos.zip/hls2/pg/03/00000/weekvmysb61d_,n,h,.urlset/master.m3u8?…",
         "query": "matrix"
       },
       "series": {
         "id": "cinehax:series:1396",
         "title": "Breaking Bad",
         "episodes": 62,
-        "probedStreams": 1,
+        "probedStreams": 2,
         "triedEpisodes": 1,
         "episodeId": "cinehax:episode:1396:1:1",
-        "stream": "https://api-encrypted.moviemaster.lat/s/fRaaJfxjcAnRAybZFimVwS0HXTqgToqCBUPUHOQIXqGWpuVHxckpbpT7iCfNkxPj_Dd-Xo2rKtcPY_4GVN8CLobz8waykz7KDJFPlETafBJp02lEreyrrDvRc4pdvPOsuxPNbxjoaX4iiCyNrhcBGeYsx_ja9sIQQfUKif0NjHvehv_k9yFD0Ut_neTO0yPEQ4z7tzOSXJsK5r7AC64vsYBwDVDBjBxXdIRvRn5J03pFgJdn-vhwGcUs8DHbMln7fnsGESMoTHjnsyqUfVo6vYZlQJhJtDSEjpqM1tDNIUDvXxSe4xqTPIBXDiCMMlTh-aMPCVrPrrW1vIwX.m3u8",
+        "stream": "https://api-encrypted.moviemaster.lat/s/WelIj60b4Xz7TitE6WBS90sBTeumomXdR_hs3db-X5_6Et3nTVHFTQy2ZozKEbTIy11GhVOGOnV5xVkEjdrPurkqDkWXLVOQjh0AuHXwBpuNz9BWPXm_u22WTlCNNW8EpxgwUiqeR0gqv121zUuIc5I0-eFV6ZJaqvxfRBQYyjQX2fTs4XXWw6IY-QJ447rOmtVJy8bjhUtj1oHW6ARlTIvxRkF245Igp8XmO9LFEFEkz8pvSkCKByURUwbQkZ4TeIJ1X13l5EQJ6LmRU4NorM5MnFLaoxzyS9ASKwrVitCfBgSVOw0MaYVqEt4ztaaE4lSPOSsmCjs.m3u8",
         "query": "breaking bad"
       }
     },
@@ -92,9 +92,34 @@
         "stream": "https://player.zilla-networks.com/m3u8/a53cc9fe70a3c9623da2b275424d1fdf",
         "query": "naruto"
       }
+    },
+    "lamovie": {
+      "status": "ok",
+      "search": {
+        "query": "matrix",
+        "count": 4
+      },
+      "movie": {
+        "id": "lamovie:movies:matrix-resurrecciones-2021",
+        "title": "Matrix resurrecciones (2021)",
+        "sources": 2,
+        "probedStreams": 2,
+        "stream": "https://p6.vimeos.zip/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…",
+        "query": "matrix"
+      },
+      "series": {
+        "id": "lamovie:tvshows:the-lowdown-2025",
+        "title": "The Lowdown (2025)",
+        "episodes": 16,
+        "probedStreams": 2,
+        "triedEpisodes": 1,
+        "episodeId": "lamovie:episode:49498:the-lowdown-temporada-1-episodio-1",
+        "stream": "https://p3.vimeos.zip/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…",
+        "query": "the lowdown"
+      }
     }
   },
   "ok": true,
-  "finishedAt": "2026-12-27T16:13:23.814Z",
+  "finishedAt": "2026-12-27T21:40:22.802Z",
   "skipped": []
 }

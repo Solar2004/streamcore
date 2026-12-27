@@ -15,8 +15,8 @@
     "content": ["movie", "series"]
   },
   "animeonline": {
-    "baseUrl": "https://ww3.animeonline.ninja",
-    "fallbacks": ["https://veranime.ninja"],
+    "baseUrl": "https://veranime.ninja",
+    "fallbacks": ["https://ww4.animeonline.ninja", "https://ww3.animeonline.ninja"],
     "label": "AnimeOnline",
     "content": ["anime"]
   },

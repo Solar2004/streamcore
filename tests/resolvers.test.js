@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractMediaUrls, unpackPacker } from '../src/resolvers/embed.js';
+import {
+  extractMediaUrls, unpackPacker, parseVimeosGrant, parseUnlimplayCandidates,
+} from '../src/resolvers/embed.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
 import { decodeRef, encodeRef } from '../src/core/models.js';
 import { HttpClient } from '../src/core/http.js';
 import { CoreError, ErrorCode } from '../src/core/errors.js';
@@ -24,6 +31,32 @@ test('unpackPacker decodes a Dean Edwards packer block without eval', () => {
   assert.ok(out);
   assert.match(out, /file="https:\/\/x\.example\/a\.m3u8"/);
   assert.match(out, /fetch\("ok"\)/);
+});
+
+test('parseVimeosGrant reads XVSPlaybackGuard.create and legacy pgRuntimeGrant', () => {
+  const cred = 'a'.repeat(64);
+  const url = 'https://p2.vimeos.zip/hls2/pg/03/00004/abc_,n,h,.urlset/master.m3u8?pg=1&s=2';
+  const current = `<script>window.xvsPlayback = XVSPlaybackGuard.create({"credential":"${cred}","url":"${url}"});</script>`;
+  const g1 = parseVimeosGrant(current);
+  assert.equal(g1.credential, cred);
+  assert.equal(g1.url, url);
+
+  const legacy = `<script>var x={"pgRuntimeGrant":{"credential":"${cred}","url":"${url}"},"other":1}</script>`;
+  const g2 = parseVimeosGrant(legacy);
+  assert.equal(g2.credential, cred);
+  assert.equal(g2.url, url);
+
+  assert.deepEqual(parseVimeosGrant('<html>no player here</html>'), { credential: '', url: '' });
+});
+
+test('parseUnlimplayCandidates extracts every mirror from finalizePlayer JSON', () => {
+  const html = readFileSync(join(HERE, 'fixtures', 'unlimplay_embed.html'), 'utf8');
+  const candidates = parseUnlimplayCandidates(html);
+  assert.ok(candidates.length >= 10);
+  const names = candidates.map((c) => c.label);
+  assert.ok(names.includes('MasterX'));
+  assert.ok(names.some((n) => /vimeos/i.test(n)));
+  assert.ok(candidates.every((c) => /^https?:\/\//.test(c.url)));
 });
 
 test('encodeRef/decodeRef round-trip and reject garbage', () => {

@@ -45,7 +45,7 @@ export function buildManifest(config, sourceIds) {
     id: ADDON_ID,
     version: ADDON_VERSION,
     name: 'StreamCore ES',
-    description: 'Catálogo unificado (Cuevana 3, PelisFlix, CineHax, AnimeOnline) con resolución de streams.',
+    description: 'Catálogo unificado (Cuevana 3, PelisFlix, CineHax, AnimeOnline, LaMovie) con resolución de streams.',
     logo: 'https://raw.githubusercontent.com/recloudstream/cloudstream/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png',
     resources: ['catalog', 'meta', 'stream'],
     types: ['movie', 'series'],

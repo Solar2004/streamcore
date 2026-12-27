@@ -3,7 +3,7 @@
 version = System.getenv("BUILD_VERSION")?.toIntOrNull() ?: 1
 
 cloudstream {
-    description = "StreamCore ES bridge: Cuevana 3, PelisFlix, CineHax and AnimeOnline through one core."
+    description = "StreamCore ES bridge: Cuevana 3, PelisFlix, CineHax, AnimeOnline and LaMovie through one core."
     authors = listOf("killywilly")
     // 0 Down, 1 Ok, 2 Slow, 3 Beta-only
     status = 1

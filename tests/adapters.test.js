@@ -127,9 +127,9 @@ test('cinehax adapter: search, catalog, detail, episodes, resolved streams', asy
   assert.match(movieSources[0].url, /unlimplay\.com\/f\/embed\/movie\/603/);
 
   const movieStreams = await core.getStreams('cinehax', 'cinehax:movie:603', { probe: true });
-  assert.equal(movieStreams.streams.length, 1);
-  assert.match(movieStreams.streams[0].url, /stream\.andromedans\.live\/.*master\.m3u8/);
-  assert.equal(movieStreams.streams[0].container, 'hls');
+  assert.ok(movieStreams.streams.length >= 1);
+  assert.ok(movieStreams.streams.some((s) => /stream\.andromedans\.live\/.*master\.m3u8/.test(s.url)));
+  assert.ok(movieStreams.streams.every((s) => s.container === 'hls'));
 
   const epStreams = await core.getStreams('cinehax', eps[0].id, { probe: true, maxStreams: 2 });
   assert.ok(epStreams.streams.length >= 1);

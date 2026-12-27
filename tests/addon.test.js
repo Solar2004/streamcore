@@ -137,7 +137,7 @@ test('CloudStream bridge API wraps results and errors without stacks', async () 
 
     const streams = await getJson(`${base}/api/ext/streams?source=cinehax&id=${encodeURIComponent('cinehax:movie:603')}&probe=1`);
     assert.equal(streams.body.ok, true);
-    assert.equal(streams.body.data.streams.length, 1);
+    assert.ok(streams.body.data.streams.length >= 1);
     assert.match(streams.body.data.streams[0].url, /\.m3u8/);
 
     const bad = await getJson(`${base}/api/ext/search?source=nope&q=x`);

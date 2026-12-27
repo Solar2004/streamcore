@@ -18,6 +18,7 @@ const PLANS = {
   pelisflix1: { movieQueries: ['matrix', 'dune'], seriesQueries: ['tokyo revengers', 'breaking bad', 'the lowdown'], wantAnime: false },
   cinehax: { movieQueries: ['matrix', 'dune'], seriesQueries: ['breaking bad', 'the lowdown', 'tokyo revengers'], wantAnime: false },
   animeonline: { movieQueries: [], seriesQueries: ['naruto', 'one piece', 'jujutsu kaisen'], wantAnime: true },
+  lamovie: { movieQueries: ['matrix', 'dune'], seriesQueries: ['the lowdown', 'breaking bad'], wantAnime: false },
 };
 
 const report = { startedAt: new Date().toISOString(), sources: {}, ok: true };

@@ -236,7 +236,10 @@ export class CinehaxAdapter extends BaseAdapter {
       if (u && /^https?:\/\//i.test(u)) urls.push({ url: u, title: attr(tag, 'data-title') || '' });
     }
     const uniq = uniqueBy(
-      urls.filter((u) => u.url && !/^https?:\/\/(?:www\.)?cinehax\.com\//i.test(u.url)),
+      urls.filter((u) => u.url
+        && !/^https?:\/\/(?:www\.)?cinehax\.com\//i.test(u.url)
+        // Trailers on YouTube are not playable streams; resolving them only burns the budget.
+        && !/^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(u.url)),
       (u) => u.url
     );
     return uniq.map((u) => {
