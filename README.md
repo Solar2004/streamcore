@@ -409,6 +409,13 @@ therefore from both surfaces).
   `ww3` as `baseUrl` and lists `fallbacks: ["https://veranime.ninja"]`; the adapter picks the first reachable
   base once per process and caches it. If the old domain returns or another mirror appears, update config only.
   All five sources now pass the live smoke; `veranime.ninja` is the configured primary base.
+- **AnimeOnline: darkanimes CF challenge from datacenter IPs:** the AnimeOnline site and its ajax work
+  from Render, but `darkanimes.com/<episode>/` (where the `#msp-data` server list lives) answers a Cloudflare
+  challenge to datacenter IPs. When the direct fetch yields nothing, the adapter fetches the same page
+  through the Google Translate proxy (`<host>.translate.goog/...`, raw HTML with `msp-data` intact) and
+  falls back to `r.jina.ai` in HTML mode; results are cached 10 minutes. On a residential IP the direct
+  fetch is used and the proxy is never touched. zilla `segs/*` are also CF-blocked from datacenter IPs;
+  the segment probe soft-passes CF 403s (`cf-ray`) so the manifest-verified stream still reaches the device.
 - **Vimeos playback credential (2026-12):** the player moved from `pgRuntimeGrant` to
   `window.xvsPlayback = XVSPlaybackGuard.create({credential,url})` and every HLS request needs
   `X-XVS-Playback: <credential>` (without it: 403). `resolveVimeos` reads both shapes and attaches the
