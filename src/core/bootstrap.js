@@ -7,6 +7,7 @@ import { Cuevana3Adapter } from '../adapters/cuevanas3.js';
 import { Pelisflix1Adapter } from '../adapters/pelisflix1.js';
 import { CinehaxAdapter } from '../adapters/cinehax.js';
 import { AnimeonlineAdapter } from '../adapters/animeonline.js';
+import { LamovieAdapter } from '../adapters/lamovie.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -17,6 +18,7 @@ const ADAPTERS = {
   pelisflix1: Pelisflix1Adapter,
   cinehax: CinehaxAdapter,
   animeonline: AnimeonlineAdapter,
+  lamovie: LamovieAdapter,
 };
 
 export function loadSourcesConfig(env = process.env) {

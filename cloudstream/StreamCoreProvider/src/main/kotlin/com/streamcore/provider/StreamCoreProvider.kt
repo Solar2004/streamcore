@@ -257,6 +257,7 @@ abstract class StreamCoreProvider : MainAPI() {
 class Cuevana3Provider : StreamCoreProvider() {
     override val sourceId = "cuevanas3"
     override var name = "StreamCore · Cuevana 3"
+    override val hasDownloadSupport = true
     override val mainPage = tabs(
         "movie" to "Películas",
         "series" to "Series",
@@ -267,6 +268,7 @@ class Cuevana3Provider : StreamCoreProvider() {
 class PelisFlixProvider : StreamCoreProvider() {
     override val sourceId = "pelisflix1"
     override var name = "StreamCore · PelisFlix"
+    override val hasDownloadSupport = true
     override val mainPage = tabs(
         "movie" to "Películas",
         "series" to "Series"
@@ -276,6 +278,7 @@ class PelisFlixProvider : StreamCoreProvider() {
 class CineHaxProvider : StreamCoreProvider() {
     override val sourceId = "cinehax"
     override var name = "StreamCore · CineHax"
+    override val hasDownloadSupport = true
     override val mainPage = tabs(
         "movie" to "Películas",
         "series" to "Series"
@@ -285,8 +288,20 @@ class CineHaxProvider : StreamCoreProvider() {
 class AnimeOnlineProvider : StreamCoreProvider() {
     override val sourceId = "animeonline"
     override var name = "StreamCore · AnimeOnline"
+    override val hasDownloadSupport = true
     override val supportedTypes = setOf(TvType.Anime, TvType.AnimeMovie, TvType.TvSeries)
     override val mainPage = tabs(
+        "anime" to "Anime"
+    )
+}
+
+class LaMovieProvider : StreamCoreProvider() {
+    override val sourceId = "lamovie"
+    override var name = "StreamCore · LaMovie"
+    override val hasDownloadSupport = true
+    override val mainPage = tabs(
+        "movie" to "Películas",
+        "series" to "Series",
         "anime" to "Anime"
     )
 }

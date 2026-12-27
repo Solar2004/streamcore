@@ -19,5 +19,10 @@
     "fallbacks": ["https://veranime.ninja"],
     "label": "AnimeOnline",
     "content": ["anime"]
+  },
+  "lamovie": {
+    "baseUrl": "https://lamovie.org",
+    "label": "LaMovie",
+    "content": ["movie", "series", "anime"]
   }
 }

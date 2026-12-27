@@ -313,6 +313,7 @@ hard-coded inside parsing logic**; domain rotation is a one-line config/env chan
 | `SC_BASE_CUEVANAS3` | `https://cuevanas3.pro` | base URL override |
 | `SC_BASE_PELISFLIX1` | `https://pelisflix1.run` | base URL override |
 | `SC_BASE_CINEHAX` | `https://cinehax.com` | base URL override |
+| `SC_BASE_LAMOVIE` | `https://lamovie.org` | LaMovie base URL (Cuevana-compatible WordPress API) |
 | `SC_BASE_ANIMEONLINE` | `https://ww3.animeonline.ninja` | primary domain still **NXDOMAIN**; `config/sources.json` also sets `fallbacks: ["https://veranime.ninja"]`, the live successor domain. Set this override to skip the dead primary or point at a new mirror |
 | `SC_SOURCES_JSON` | `config/sources.json` | alternative config file |
 | `SC_HTTP_TIMEOUT_MS` | `15000` | per-request timeout |

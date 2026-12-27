@@ -11,5 +11,6 @@ class StreamCorePlugin : Plugin() {
         registerMainAPI(PelisFlixProvider())
         registerMainAPI(CineHaxProvider())
         registerMainAPI(AnimeOnlineProvider())
+        registerMainAPI(LaMovieProvider())
     }
 }
