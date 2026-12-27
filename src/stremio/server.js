@@ -191,7 +191,7 @@ export function createAddonServer({ core, config, env = process.env }) {
               let status = 0; const chunks = []; let total = 0;
               req.on('response', (h) => { status = h[':status']; });
               req.on('data', (c) => { total += c.length; if (chunks.length < 4) chunks.push(c); });
-              req.on('end', () => { client.close(); resolve({ status, len: total, head: Buffer.concat(chunks).toString('utf8').slice(0, 160) }); });
+              req.on('end', () => { client.close(); resolve({ status, len: total, head: Buffer.concat(chunks).toString('utf8').slice(0, 900) }); });
               req.on('error', (e) => { client.close(); reject(e); });
               req.setTimeout(20000, () => { req.destroy(new Error('timeout')); });
               req.end();
