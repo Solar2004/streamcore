@@ -25,6 +25,10 @@ The **core is the only scraper**. The Stremio add-on exposes the Stremio protoco
 bridge endpoints; the Kotlin extension is a thin `MainAPI` adapter over that bridge (no duplicated parsing,
 no second copy of the source contracts).
 
+[Aviso legal / Disclaimer](DISCLAIMER.md): este repositorio **no aloja ni distribuye contenido audiovisual**,
+no está afiliado a los sitios de terceros y solo contiene código/configuración; el uso es responsabilidad de
+quien lo ejecuta.
+
 Status at a glance: **4 of 4 sources live**. `ww3.animeonline.ninja` still returns authoritative NXDOMAIN, but
 the same AnimeOnline Ninja site is live under its successor domain **`veranime.ninja`** (“Anime Ninja o
 AnimeOnline.ninja”); the adapter lists it as `fallbacks` in config and auto-selects the first reachable base.
