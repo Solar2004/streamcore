@@ -64,18 +64,20 @@ abstract class StreamCoreProvider : MainAPI() {
         val nativeType = CoreBridge.optString(item, "nativeType") ?: kind
         val poster = CoreBridge.optString(item, "poster")
         val isAnime = item.optBoolean("isAnime", false) || nativeType == "animes"
+        // Must be an absolute URL: CloudStream's APIRepository applies fixUrl() before load().
+        val mediaUrl = CoreBridge.mediaUrl(id)
 
         return when {
-            kind == "movie" && isAnime -> newAnimeSearchResponse(title, id, TvType.AnimeMovie, fix = false) {
+            kind == "movie" && isAnime -> newAnimeSearchResponse(title, mediaUrl, TvType.AnimeMovie, fix = false) {
                 posterUrl = poster
             }
-            kind == "movie" -> newMovieSearchResponse(title, id, TvType.Movie, fix = false) {
+            kind == "movie" -> newMovieSearchResponse(title, mediaUrl, TvType.Movie, fix = false) {
                 posterUrl = poster
             }
-            isAnime -> newAnimeSearchResponse(title, id, TvType.Anime, fix = false) {
+            isAnime -> newAnimeSearchResponse(title, mediaUrl, TvType.Anime, fix = false) {
                 posterUrl = poster
             }
-            else -> newTvSeriesSearchResponse(title, id, TvType.TvSeries, fix = false) {
+            else -> newTvSeriesSearchResponse(title, mediaUrl, TvType.TvSeries, fix = false) {
                 posterUrl = poster
             }
         }
@@ -143,10 +145,11 @@ abstract class StreamCoreProvider : MainAPI() {
     override suspend fun quickSearch(query: String): List<SearchResponse> = search(query)
 
     override suspend fun load(url: String): LoadResponse? {
+        val mediaId = CoreBridge.mediaId(url)
         val detailPayload = CoreBridge.get(
             mainUrl,
             "/api/ext/detail",
-            mapOf("source" to sourceId, "id" to url)
+            mapOf("source" to sourceId, "id" to mediaId)
         )
         if (!detailPayload.optBoolean("ok", false)) {
             val message = CoreBridge.jsonObject(detailPayload.opt("error"))
@@ -157,7 +160,7 @@ abstract class StreamCoreProvider : MainAPI() {
         val data = CoreBridge.jsonObject(detailPayload.opt("data")) ?: throw ErrorLoadingException("StreamCore: respuesta vacía")
         val item = CoreBridge.jsonObject(data.opt("item")) ?: throw ErrorLoadingException("StreamCore: título vacío")
 
-        val id = CoreBridge.optString(item, "id") ?: url
+        val id = CoreBridge.optString(item, "id") ?: mediaId
         val title = CoreBridge.optString(item, "title") ?: throw ErrorLoadingException("StreamCore: título sin nombre")
         val kind = CoreBridge.optString(item, "kind") ?: "movie"
         val nativeType = CoreBridge.optString(item, "nativeType") ?: kind
@@ -168,7 +171,7 @@ abstract class StreamCoreProvider : MainAPI() {
 
         if (kind == "movie") {
             val type = if (isAnime) TvType.AnimeMovie else TvType.Movie
-            return newMovieLoadResponse(title, id, type, id) {
+            return newMovieLoadResponse(title, url, type, id) {
                 this.posterUrl = poster
                 this.plot = plot
                 this.year = year
@@ -192,14 +195,14 @@ abstract class StreamCoreProvider : MainAPI() {
         episodes.sortWith(compareBy({ it.season ?: 0 }, { it.episode ?: 0 }))
 
         if (isAnime) {
-            return newAnimeLoadResponse(title, id, TvType.Anime) {
+            return newAnimeLoadResponse(title, url, TvType.Anime) {
                 this.posterUrl = poster
                 this.plot = plot
                 this.year = year
                 addEpisodes(DubStatus.Subbed, episodes)
             }
         }
-        return newTvSeriesLoadResponse(title, id, TvType.TvSeries, episodes) {
+        return newTvSeriesLoadResponse(title, url, TvType.TvSeries, episodes) {
             this.posterUrl = poster
             this.plot = plot
             this.year = year
@@ -212,11 +215,12 @@ abstract class StreamCoreProvider : MainAPI() {
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
+        val streamMediaId = CoreBridge.mediaId(data)
         val payload = runCatching {
             CoreBridge.get(
                 mainUrl,
                 "/api/ext/streams",
-                mapOf("source" to sourceId, "id" to data, "probe" to "1")
+                mapOf("source" to sourceId, "id" to streamMediaId, "probe" to "1")
             )
         }.getOrNull() ?: return false
         if (!payload.optBoolean("ok", false)) return false
