@@ -253,6 +253,12 @@ export async function resolveHostEmbed(http, pageUrl, opts = {}) {
   });
   const html = res.text;
   const finalUrl = res.url || url;
+  const contentType = String(res.headers?.get?.('content-type') || '');
+
+  // HLS endpoints without an .m3u8 suffix (e.g. player.zilla-networks.com/m3u8/{hash}).
+  if (html.trimStart().startsWith('#EXTM3U') || /mpegurl/i.test(contentType)) {
+    return [{ url: finalUrl, container: 'hls', quality: opts.quality || '', label: opts.label || host }];
+  }
 
   if (/(^|\.)nupload\.(my|me)$/.test(host)) {
     const urls = await resolveNupload(http, html, finalUrl);

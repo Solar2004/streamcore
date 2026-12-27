@@ -135,6 +135,47 @@ test('cinehax adapter: search, catalog, detail, episodes, resolved streams', asy
   assert.ok(epStreams.streams.length >= 1);
 });
 
+test('animeonline adapter falls back to veranime.ninja and resolves HLS', async () => {
+  const { core, adapters } = createFixtureCore();
+  const adapter = adapters.get('animeonline');
+  assert.deepEqual(adapter.getBaseCandidates(), ['https://ww3.animeonline.ninja', 'https://veranime.ninja']);
+
+  const search = await core.search('animeonline', 'naruto');
+  assert.equal(search.length, 5);
+  const naruto = search.find((x) => x.key === 'naruto');
+  assert.ok(naruto);
+  assert.equal(naruto.id, 'animeonline:series:naruto');
+  assert.equal(naruto.year, 2002);
+  assert.match(naruto.poster, /^https:\/\/image\.tmdb\.org\//);
+  assert.equal(adapter.baseUrl, 'https://veranime.ninja');
+
+  const main = await core.getMainPage('animeonline', 'anime', 1);
+  assert.ok(main.length >= 10);
+  assert.ok(main.every((x) => x.id.startsWith('animeonline:series:') && x.isAnime));
+
+  const detail = await core.getDetails('animeonline', naruto.id);
+  assert.equal(detail.title, 'Naruto');
+  assert.equal(detail.year, 2002);
+  assert.ok(detail.synopsis.includes('zorro demonio'));
+
+  const eps = await core.getEpisodes('animeonline', naruto.id);
+  assert.equal(eps.length, 220);
+  assert.equal(eps[0].id, 'animeonline:episode:naruto-episodio-1');
+  assert.equal(eps[0].season, 1);
+  assert.equal(eps[0].episode, 1);
+
+  const episodeId = 'animeonline:episode:black-clover-s2-episodio-10';
+  const sources = await core.getStreamSources('animeonline', episodeId);
+  assert.ok(sources.length >= 10);
+  assert.match(sources[0].url, /player\.zilla-networks\.com\/m3u8\//);
+  assert.match(sources[0].label, /Zilla-networks/);
+
+  const streams = await core.getStreams('animeonline', episodeId, { probe: true, maxStreams: 3 });
+  assert.ok(streams.streams.length >= 1);
+  assert.match(streams.streams[0].url, /player\.zilla-networks\.com\/m3u8\//);
+  assert.equal(streams.streams[0].container, 'hls');
+});
+
 test('unparseable upstream pages return empty results, not exceptions', async () => {
   const htmlFetch = async (url) => ({
     url: String(url), status: 200, ok: true,

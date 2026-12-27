@@ -40,7 +40,7 @@ test('manifest declares four sources, catalogs, resources and id prefixes', asyn
   });
 });
 
-test('catalog listing works per source and a dead source returns empty metas', async () => {
+test('catalog listing works per source, including the animeonline fallback', async () => {
   await withServer(async (base) => {
     const c = await getJson(`${base}/catalog/movie/cuevanas3-movies.json`);
     assert.equal(c.status, 200);
@@ -55,9 +55,13 @@ test('catalog listing works per source and a dead source returns empty metas', a
     assert.ok(cine.body.metas.length > 20);
     assert.equal(cine.body.metas[0].type, 'movie');
 
-    const dead = await getJson(`${base}/catalog/series/animeonline-anime.json`);
-    assert.equal(dead.status, 200);
-    assert.deepEqual(dead.body, { metas: [] });
+    const anime = await getJson(`${base}/catalog/series/animeonline-anime.json`);
+    assert.equal(anime.status, 200);
+    assert.ok(anime.body.metas.length >= 10);
+    assert.equal(anime.body.metas[0].type, 'series');
+
+    const animeSearch = await getJson(`${base}/catalog/series/animeonline-anime/search=naruto.json`);
+    assert.ok(animeSearch.body.metas.some((m) => m.id === 'animeonline:series:naruto'));
   });
 });
 
@@ -101,7 +105,12 @@ test('stream endpoint returns playable URLs, attribution and proxy headers', asy
     const pelis = await getJson(`${base}/stream/movie/pelisflix1:movie:matrix-resurrections-kypq.json`);
     assert.ok(pelis.body.streams.length >= 2);
 
-    const dead = await getJson(`${base}/stream/series/animeonline:series:whatever.json`);
+    const anime = await getJson(`${base}/stream/series/animeonline:episode:black-clover-s2-episodio-10.json`);
+    assert.ok(anime.body.streams.length >= 1);
+    assert.match(anime.body.streams[0].name, /AnimeOnline/);
+    assert.match(anime.body.streams[0].url, /zilla-networks/);
+
+    const dead = await getJson(`${base}/stream/series/animeonline:episode:not-in-fixture.json`);
     assert.equal(dead.status, 200);
     assert.deepEqual(dead.body, { streams: [] });
   });
@@ -137,11 +146,15 @@ test('CloudStream bridge API wraps results and errors without stacks', async () 
     assert.equal(bad.body.error.code, 'BAD_REQUEST');
     assert.equal(JSON.stringify(bad.body).includes('at '), false);
 
-    const upstreamFail = await getJson(`${base}/api/ext/search?source=animeonline&q=matrix`);
-    assert.equal(upstreamFail.status, 502);
-    assert.equal(upstreamFail.body.ok, false);
-    assert.equal(upstreamFail.body.error.sourceId, 'animeonline');
-    assert.equal(JSON.stringify(upstreamFail.body).includes('fetch'), false);
+    const animeSearch = await getJson(`${base}/api/ext/search?source=animeonline&q=naruto`);
+    assert.equal(animeSearch.status, 200);
+    assert.equal(animeSearch.body.ok, true);
+    assert.ok(animeSearch.body.data.items.some((x) => x.id === 'animeonline:series:naruto'));
+
+    const all = await getJson(`${base}/api/ext/search-all?q=matrix`);
+    assert.equal(all.status, 200);
+    assert.equal(all.body.ok, true);
+    assert.ok(all.body.data.results.some((r) => r.sourceId === 'cuevanas3' && r.ok));
   });
 });
 

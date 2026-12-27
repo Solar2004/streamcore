@@ -8,7 +8,7 @@ Base URLs are config values (`config/sources.json` / `SC_BASE_*`), never literal
 | `cuevanas3` | `https://cuevanas3.pro` | Movies / series / anime (ES) | live |
 | `pelisflix1` | `https://pelisflix1.run` | Movies / series (ES) | live |
 | `cinehax` | `https://cinehax.com` | Movies / series (ES) | live |
-| `animeonline` | `https://ww3.animeonline.ninja` | Anime | **DNS NXDOMAIN** on 2026-12-27 (apex zone not delegated) |
+| `animeonline` | `https://ww3.animeonline.ninja` + fallback `https://veranime.ninja` | Anime | primary NXDOMAIN; **live via fallback `veranime.ninja`** (2026-12-27) |
 
 ---
 
@@ -126,22 +126,47 @@ No browser is needed: all catalog data comes from `fastApi`.
 
 ---
 
-## 4. `animeonline` — AnimeOnline Ninja (unreachable)
+## 4. `animeonline` — AnimeOnline Ninja (primary dead, live successor found)
 
-**Observed:** on 2026-12-27 the requested real domain `https://ww3.animeonline.ninja` (and `ww1`, `ww2`, `ww4`, apex `animeonline.ninja`) returns authoritative **NXDOMAIN** (`Status: 3`, authority `ninja.` SOA) from both Cloudflare and Google DNS-over-HTTPS — the zone has no nameserver delegation, so this is not a local resolver problem. Web search showed community reports of the site being down. No HTML/API fixture could be recorded.
+**Domain findings (2026-12-27):**
+- Requested primary `https://ww3.animeonline.ninja` — apex zone `animeonline.ninja` returns authoritative **NXDOMAIN** (`Status: 3`, authority `ninja.` SOA) from both Cloudflare and Google DNS-over-HTTPS for `ww3`, `ww1`, `ww2`, `ww4` and the apex. Not a local resolver issue; zone has no nameserver delegation.
+- **Live successor:** `https://veranime.ninja` — page meta literally reads “Anime Ninja o AnimeOnline.ninja”, WordPress 7.2 + Dooplay 2.5.27M theme, same catalog (Naruto, Boruto, Black Clover, …). It serves HTML, `/wp-json/`, episode pages and HLS from this host with no interactive Cloudflare challenge.
+- Config keeps `baseUrl: https://ww3.animeonline.ninja` and `fallbacks: ["https://veranime.ninja"]`. The adapter probes each candidate’s `/wp-json/` once, picks the first that answers with WordPress JSON, caches it in `this.baseUrl`, and only fails with `SOURCE_UNAVAILABLE` when all candidates are dead.
 
-**Cloudflare note:** when the domain returns, `animeonline` is expected to sit behind a Cloudflare challenge. The core sends operator-supplied cookies from `config/cookies.json` / `SC_COOKIES_FILE` / `SC_COOKIES_JSON` (parent-domain keys also match subdomains) and can match `SC_USER_AGENT`. A `cf_clearance` token is bound to the solving browser's IP + UA; it must be minted from the same egress the core uses, or the operator needs a browser automation/clearance worker. Cookie injection is implemented; a challenge solver is not.
+**Stack:** WordPress 7.2 + Dooplay theme + DooPlayer (`dooplayer/v2`) + darkanimes.com MultiServer Pro wrapper.
+Post types: `tvshows` (anime series, URL `/anime/{slug}/`), `movies` (`/pelicula/{slug}/`), `episodes`, `seasons`.
+No JS rendering needed for catalog; players load through AJAX.
 
-**Adapter implemented (best-effort, unverified):**
-- Search: WP REST `GET /wp-json/wp/v2/search?search={q}&per_page=24` → rows `{title, url, subtype}`; fallback `GET /?s={q}` parsing `article` → `a[href]` matching `/anime|animes|serie|series|ver|pelicula/{slug}/`, `h2/h3`, `img`.
-- Listing: `GET /` (and `/page/{n}/`) with the same generic card parser.
-- Detail: tries `/anime/{slug}/`, `/serie/{slug}/`, `/series/{slug}/` (or `/pelicula|anime|ver/`), reads `<h1>`/`<title>`, `og:image`, `meta description`.
-- Episodes: anchors matching `/episodio|capitulo|episode/...`; season/episode parsed from `temporada N`, `SxE`, or `episode-N`.
-- Streams: `iframe[data-src|src]` or `div[data-url]` (base64 accepted) → shared embed resolver (generic direct-media + packer + nested iframe).
+### Endpoints & selectors
 
-**Domain rotation:** set `SC_BASE_ANIMEONLINE` (or `config/sources.json → animeonline.baseUrl`). No code change. Every catalog/API call returns a bounded `SOURCE_UNAVAILABLE` error and the Stremio surface returns empty arrays for this source; other sources stay unaffected.
+| Purpose | Path | Selector / map |
+|---|---|---|
+| Search | `GET /?s={q}` | cards `article` with `.details` + `.title a[href="/anime/{slug}/"]`, `img[src]`, `.year`, `.contenido p` (5 cards for `naruto`) |
+| Listing | `GET /anime/` + `/anime/page/{n}/` | grid cards `article.item` → `a[href="/anime/{slug}/"]`, `h3.title`, `img`, `.data span` (year); 10 unique cards on page 1 |
+| Detail | `GET /anime/{slug}/` (series), `/pelicula/{slug}/` (movie) | `h1`, `.poster img[itemprop=image]` (TMDB `w185`), synopsis `.wp-content`, date `.date`, season blocks `.se-c` |
+| Episodes | inline on detail page | `.se-c` → `li.mark-N` → `.numerando` (`season - episode`), `.episodiotitle a[href="/ver/{epslug}/"]`, `img`, `.date` (Naruto: 4 seasons, 220 episodes) |
+| Player option | episode/movie page | `li.dooplay_player_option[data-type="tv|movie"][data-post="{postId}"][data-nume="{nume}"]` (label `MULTISERVER` / `darkanimes.com`) |
+| Player AJAX | `POST /wp-admin/admin-ajax.php` (form) | `action=doo_player_ajax&post={postId}&nume={nume}&type=tv|movie` with `Referer` = episode page → `{ embed_url: "https://darkanimes.com/{episode}/", type: "iframe" }` |
+| MultiServer page | `GET embed_url` (darkanimes.com) | `<script id="msp-data">` JSON has `pk` (XOR key + language names); `ul.msp-list[data-lang]` → `button.msp-server[data-url][data-id]`; `data-url` is base64 XOR `pk` cycling per byte, decoded URL is a free-host embed (or direct HLS) |
 
-**Known failure modes:** everything until the host is reachable; selectors are guesses based on the WordPress patterns the other sources use and have not been validated against live HTML. Treat as a scaffold that needs one live recon pass once a working domain is known.
+### Playback chain
+
+1. Episode/movie page → DooPlayer AJAX → `embed_url` on `darkanimes.com`.
+2. darkanimes page decodes server URLs: `base64_decode(data-url)` XOR `pk.charCodeAt(i % pk.length)` → e.g.
+   `https://player.zilla-networks.com/m3u8/{hash}`, `https://voe.sx/e/...`, `https://morencius.com/embed/...`, Dood/FileMoon/StreamTape/Mp4Upload/Uqload/MixDrop…
+3. Server list is keyed by language (`Castellano`, `Subtitulado`, `Japones Sub Español`, …); labels become `{language} · {serverName}`.
+4. **Direct HLS:** `player.zilla-networks.com/m3u8/{hash}` responds `200 application/x-mpegURL` with `#EXTM3U` (segments `segments/.../{n}.html`, init `init.html`). No `.m3u8` suffix — the shared resolver detects `#EXTM3U` / `mpegurl` content-type after fetch.
+5. Direct-playlist servers are sorted to the front before `maxStreams`, so at least Zilla survives even though other free hosts may fail generically.
+
+### Headers / anti-bot / failure modes
+
+- Required: browser UA, `Referer: {activeBase}/` for pages; `Referer` = episode page for `admin-ajax.php`; `X-Requested-With: XMLHttpRequest`.
+- Cloudflare is present on `veranime.ninja` but stayed passive; cookie injection (`config/cookies.json`, parent-domain match) is implemented for if/when a challenge appears. `ww3` primary is NXDOMAIN.
+- Failure modes: primary candidate dead (handled by fallback probe), episode/movie page without DooPlayer options, AJAX empty, darkanimes XOR key/format change, non-Zilla free hosts unresolved by the generic resolver.
+- Pagination: archive `/anime/page/{n}/` (1-based); search is a single HTML page.
+- Mapping: `animeonline:series:{slug}`, `animeonline:episode:{episodeSlug}` (episode ids from `/ver/{episodeSlug}/`).
+
+**Cloudflare cookie path (if challenge returns):** `cf_clearance` is bound to the solving browser’s IP + UA. Copy cookies into `config/cookies.json` (or `SC_COOKIES_FILE` / `SC_COOKIES_JSON`), set `SC_USER_AGENT` to the exact UA, run the core on the same egress. The jar matches parent-domain keys. Cookie injection exists; no captcha solver.
 
 ---
 

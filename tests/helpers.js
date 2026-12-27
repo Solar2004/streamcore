@@ -11,7 +11,7 @@ export const FIXTURE_CONFIG = {
   cuevanas3: { baseUrl: 'https://cuevanas3.pro', label: 'Cuevana 3', content: ['movie', 'series', 'anime'] },
   pelisflix1: { baseUrl: 'https://pelisflix1.run', label: 'PelisFlix', content: ['movie', 'series'] },
   cinehax: { baseUrl: 'https://cinehax.com', label: 'CineHax', content: ['movie', 'series'] },
-  animeonline: { baseUrl: 'https://ww3.animeonline.ninja', label: 'AnimeOnline', content: ['anime'] },
+  animeonline: { baseUrl: 'https://ww3.animeonline.ninja', fallbacks: ['https://veranime.ninja'], label: 'AnimeOnline', content: ['anime'] },
 };
 
 const M3U8 = '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\nindex.m3u8\n';
@@ -66,6 +66,15 @@ export function makeFixtureFetch(extraRoutes = []) {
     { match: (u) => /cinehax\.com\/(?:peliculas|series)\/?$/.test(u), body: () => fixture('cinehax_home.html'), headers: { 'content-type': 'text/html' } },
     { match: (u) => /unlimplay\.com\/f\/embed\//.test(u), body: () => fixture('unlimplay_embed.html'), headers: { 'content-type': 'text/html' } },
     { match: (u) => /unlimplay\.com\/mmv\.php\//.test(u), body: () => M3U8, finalUrl: 'https://stream.andromedans.live/test/master.m3u8', headers: M3U8_HEADERS },
+    // --- animeonline (ww3 dead -> fallback veranime.ninja) ---
+    { match: (u) => /veranime\.ninja\/wp-json\/?$/.test(u), body: () => fixture('anime_wpjson.json'), headers: { 'content-type': 'application/json' } },
+    { match: (u) => /veranime\.ninja\/\?s=naruto/.test(u), body: () => fixture('anime_search.html'), headers: { 'content-type': 'text/html' } },
+    { match: (u) => /veranime\.ninja\/anime\/(?:page\/\d+\/)?$/.test(u), body: () => fixture('anime_listing.html'), headers: { 'content-type': 'text/html' } },
+    { match: (u) => /veranime\.ninja\/anime\/naruto\/?$/.test(u), body: () => fixture('anime_detail.html'), headers: { 'content-type': 'text/html' } },
+    { match: (u) => /veranime\.ninja\/ver\/black-clover-s2-episodio-10\/?$/.test(u), body: () => fixture('anime_episode.html'), headers: { 'content-type': 'text/html' } },
+    { match: (u, i) => i.method === 'POST' && /veranime\.ninja\/wp-admin\/admin-ajax\.php$/.test(u), body: () => fixture('anime_player_ajax.json'), headers: { 'content-type': 'application/json' } },
+    { match: (u) => /darkanimes\.com\/black-clover-2-10\/?$/.test(u), body: () => fixture('anime_darkanimes.html'), headers: { 'content-type': 'text/html' } },
+    { match: (u) => /player\.zilla-networks\.com\/m3u8\//.test(u), body: () => M3U8, headers: M3U8_HEADERS },
     ...extraRoutes,
   ];
 

@@ -2,12 +2,10 @@
 == cuevanas3 ==
 [ok] cuevanas3 search "matrix" -> 4
 [ok] cuevanas3 movie detail cuevanas3:movies:matrix-resurrecciones-2021 -> Matrix resurrecciones (2021)
-[ok] cuevanas3 movie stream -> 1 probed, https://vimeos.zip/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…
+[ok] cuevanas3 movie stream -> 1 probed, https://s11.vimeos.net/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…
 [ok] cuevanas3 series detail cuevanas3:tvshows:the-lowdown-2025 -> The Lowdown (2025)
 [ok] cuevanas3 episodes -> 16
-[warn] cuevanas3 episode cuevanas3:episode:34132:the-lowdown-temporada-1-episodio-1 resolved 2 source(s), 0 reachable
-[warn] cuevanas3 episode cuevanas3:episode:34134:the-lowdown-temporada-1-episodio-2 resolved 2 source(s), 0 reachable
-[ok] cuevanas3 episode cuevanas3:episode:34136:the-lowdown-temporada-1-episodio-3 -> 1 probed stream(s) https://p8.vimeos.zip/hls2/pg/02/00007/87yg5dfv6ym4_,n,h,.urlset/master.m3u8?…
+[ok] cuevanas3 episode cuevanas3:episode:34132:the-lowdown-temporada-1-episodio-1 -> 1 probed stream(s) https://vimeos.zip/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…
 [ok] cuevanas3 -> ok
 
 == pelisflix1 ==
@@ -25,16 +23,19 @@
 [ok] cinehax movie stream -> 1 probed, https://stream.andromedans.live/2333f5ac103520afbe42464bb5240778/f74584ad501ed2c21de0ae03d8c9b543:20
 [ok] cinehax series detail cinehax:series:1396 -> Breaking Bad
 [ok] cinehax episodes -> 62
-[ok] cinehax episode cinehax:episode:1396:1:1 -> 1 probed stream(s) https://api-encrypted.moviemaster.lat/s/EH6hcWllTblLRAZ7iqEVwFcpYcHolBwzX6r0Ue4FzVF7otve_T1YjVxBGl9Q
+[ok] cinehax episode cinehax:episode:1396:1:1 -> 1 probed stream(s) https://api-encrypted.moviemaster.lat/s/fRaaJfxjcAnRAybZFimVwS0HXTqgToqCBUPUHOQIXqGWpuVHxckpbpT7iCfN
 [ok] cinehax -> ok
 
 == animeonline ==
-[err] animeonline search "naruto" -> SOURCE_UNAVAILABLE: upstream unreachable
-[fail] animeonline -> SOURCE_UNAVAILABLE: upstream unreachable
+[ok] animeonline search "naruto" -> 5
+[ok] animeonline series detail animeonline:series:boruto-naruto-next-generations -> Boruto: Naruto Next Generations
+[ok] animeonline episodes -> 293
+[ok] animeonline episode animeonline:episode:boruto-naruto-next-generations-episodio-1 -> 1 probed stream(s) https://player.zilla-networks.com/m3u8/a53cc9fe70a3c9623da2b275424d1fdf
+[ok] animeonline -> ok
 
 == summary ==
 PASS cuevanas3
 PASS pelisflix1
 PASS cinehax
-FAIL animeonline — SOURCE_UNAVAILABLE: upstream unreachable
+PASS animeonline
 skipped: none

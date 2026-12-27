@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-27T15:59:47.150Z",
+  "startedAt": "2026-12-27T16:12:55.593Z",
   "sources": {
     "cuevanas3": {
       "status": "ok",
@@ -12,7 +12,7 @@
         "title": "Matrix resurrecciones (2021)",
         "sources": 2,
         "probedStreams": 1,
-        "stream": "https://vimeos.zip/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…",
+        "stream": "https://s11.vimeos.net/hls2/pg/03/00000/auvjyi7b0063_,n,h,.urlset/master.m3u8?…",
         "query": "matrix"
       },
       "series": {
@@ -20,9 +20,9 @@
         "title": "The Lowdown (2025)",
         "episodes": 16,
         "probedStreams": 1,
-        "triedEpisodes": 3,
-        "episodeId": "cuevanas3:episode:34136:the-lowdown-temporada-1-episodio-3",
-        "stream": "https://p8.vimeos.zip/hls2/pg/02/00007/87yg5dfv6ym4_,n,h,.urlset/master.m3u8?…",
+        "triedEpisodes": 1,
+        "episodeId": "cuevanas3:episode:34132:the-lowdown-temporada-1-episodio-1",
+        "stream": "https://vimeos.zip/hls2/pg/03/00007/a8dj5ksz4jue_,n,h,.urlset/master.m3u8?…",
         "query": "the lowdown"
       }
     },
@@ -72,18 +72,29 @@
         "probedStreams": 1,
         "triedEpisodes": 1,
         "episodeId": "cinehax:episode:1396:1:1",
-        "stream": "https://api-encrypted.moviemaster.lat/s/EH6hcWllTblLRAZ7iqEVwFcpYcHolBwzX6r0Ue4FzVF7otve_T1YjVxBGl9QZhmfPLuib5xZPLPUTM1hVeCjulAlpfx1IkOZKXYfvX6PbLr0JLfR9KAqhdzf8zrpRLlQvwt7XV_ihpnxyiuhqYuCuB9jve1tYOumIxMZIJ8itd_Cjz2cP5PXN7wKR0fDQpfLbvyhtdx854jOWGC5F2uLp99e8dBxNOliiLsrkniXcF0HTycJBigGlwhwibEeJc1RCABnktPetP7ux8aAmZ4z6UoE0qYk_TJ2Oo-waeedCxJlupX1wJ6xDZvLu_a19OvlYqwNADB1GFhSIFb8.m3u8",
+        "stream": "https://api-encrypted.moviemaster.lat/s/fRaaJfxjcAnRAybZFimVwS0HXTqgToqCBUPUHOQIXqGWpuVHxckpbpT7iCfNkxPj_Dd-Xo2rKtcPY_4GVN8CLobz8waykz7KDJFPlETafBJp02lEreyrrDvRc4pdvPOsuxPNbxjoaX4iiCyNrhcBGeYsx_ja9sIQQfUKif0NjHvehv_k9yFD0Ut_neTO0yPEQ4z7tzOSXJsK5r7AC64vsYBwDVDBjBxXdIRvRn5J03pFgJdn-vhwGcUs8DHbMln7fnsGESMoTHjnsyqUfVo6vYZlQJhJtDSEjpqM1tDNIUDvXxSe4xqTPIBXDiCMMlTh-aMPCVrPrrW1vIwX.m3u8",
         "query": "breaking bad"
       }
     },
     "animeonline": {
-      "status": "fail",
-      "search": null,
-      "error": "SOURCE_UNAVAILABLE: upstream unreachable",
-      "errorCode": "SOURCE_UNAVAILABLE"
+      "status": "ok",
+      "search": {
+        "query": "naruto",
+        "count": 5
+      },
+      "series": {
+        "id": "animeonline:series:boruto-naruto-next-generations",
+        "title": "Boruto: Naruto Next Generations",
+        "episodes": 293,
+        "probedStreams": 1,
+        "triedEpisodes": 1,
+        "episodeId": "animeonline:episode:boruto-naruto-next-generations-episodio-1",
+        "stream": "https://player.zilla-networks.com/m3u8/a53cc9fe70a3c9623da2b275424d1fdf",
+        "query": "naruto"
+      }
     }
   },
-  "ok": false,
-  "finishedAt": "2026-12-27T16:00:12.914Z",
+  "ok": true,
+  "finishedAt": "2026-12-27T16:13:23.814Z",
   "skipped": []
 }

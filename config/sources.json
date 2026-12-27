@@ -16,6 +16,7 @@
   },
   "animeonline": {
     "baseUrl": "https://ww3.animeonline.ninja",
+    "fallbacks": ["https://veranime.ninja"],
     "label": "AnimeOnline",
     "content": ["anime"]
   }
